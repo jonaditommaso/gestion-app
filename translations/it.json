@@ -718,6 +718,114 @@
                     "section-4-description": "La rimozione membri richiede conferma e flusso MFA per ridurre azioni accidentali o non autorizzate."
                 }
             },
+            "knowledge": {
+                "brand": "GestioPedia",
+                "workspace": "Conoscenza del team",
+                "new-page": "Nuova pagina",
+                "library": "Biblioteca",
+                "all-pages": "Tutte le pagine",
+                "saved-pages": "Salvate",
+                "side-tip-title": "La conoscenza condivisa fa la differenza",
+                "side-tip-description": "Raccogli i piccoli dettagli in un posto dove tutto il team possa trovarli.",
+                "contributors": "3 collaboratori",
+                "eyebrow": "La memoria condivisa del tuo team",
+                "page-title": "Il buon lavoro parte dal contesto.",
+                "page-description": "Uno spazio per guide, idee e brevi tutorial che aiutano il tuo team a fare progressi.",
+                "spotlight-label": "Un buon punto di partenza",
+                "spotlight-title": "Rendi facile trovare ciò che il team già conosce.",
+                "spotlight-description": "Dal primo giorno di un nuovo collega al prossimo grande accordo: porta le risposte fuori dalla chat e condividile.",
+                "spotlight-action": "Leggi la guida introduttiva",
+                "knowledge-pulse": "Ritmo della conoscenza",
+                "pages-this-month": "pagine create questo mese",
+                "scope": {
+                    "recent": "Recenti",
+                    "popular": "Più lette",
+                    "saved": "Salvate"
+                },
+                "search-placeholder": "Cerca nella biblioteca...",
+                "pages-heading": "Pagine da esplorare",
+                "page-count": "{count, plural, one {# pagina} other {# pagine}}",
+                "categories": {
+                    "guides": "Guide",
+                    "process": "Playbook",
+                    "people": "Persone",
+                    "templates": "Modelli"
+                },
+                "today": "Oggi",
+                "yesterday": "Ieri",
+                "two-days": "2 giorni fa",
+                "three-days": "3 giorni fa",
+                "last-week": "La settimana scorsa",
+                "empty-title": "Nessuna pagina trovata",
+                "empty-description": "Prova un'altra ricerca o esplora una raccolta diversa.",
+                "remove-saved": "Rimuovi dalle pagine salvate",
+                "save-page": "Salva pagina",
+                "quick-read": "Lettura rapida",
+                "edited": "Modificato",
+                "preview-section": "In questa guida · {number}",
+                "read-time": "{count} min di lettura",
+                "linked-idea": "Un pensiero da portare con te",
+                "linked-idea-description": "La documentazione migliore risponde a una domanda concreta. Aggiungi contesto mentre il team impara e fai crescere ogni pagina insieme.",
+                "open-page": "Apri pagina completa",
+                "you": "Tu",
+                "new-page-default-description": "Una nuova nota per la biblioteca della conoscenza del team.",
+                "new-page-default-body": "Aggiungi i dettagli che il team vorrà ritrovare in futuro.",
+                "cancel": "Annulla",
+                "create-dialog": {
+                    "title": "Crea una pagina di conoscenza",
+                    "description": "Scegli un titolo e una raccolta, poi aggiungi qualche dettaglio utile.",
+                    "title-label": "Titolo della pagina",
+                    "title-placeholder": "Es.: Come organizziamo l'avvio di un progetto",
+                    "category-label": "Raccolta",
+                    "content-label": "Cosa dovrebbe sapere il team?",
+                    "content-placeholder": "Scrivi un riepilogo, una lista o i primi passaggi...",
+                    "create-button": "Aggiungi alla biblioteca"
+                },
+                "documents": {
+                    "getting-started": {
+                        "title": "Benvenuto nel team",
+                        "description": "La tua mappa della prima settimana: persone, rituali e spazi per lavorare con più chiarezza.",
+                        "body-1": "Inizia dallo spazio condiviso. La pagina iniziale riunisce attività aperte, calendario e aggiornamenti recenti per capire cosa richiede attenzione.",
+                        "body-2": "Tieni il contesto dei progetti nei rispettivi spazi e le guide più durature qui. Se qualcuno fa la stessa domanda due volte, potrebbe diventare una pagina utile.",
+                        "body-3": "Ti serve una mano? Lascia una nota al team o consulta la guida alle persone per trovare chi può aiutarti."
+                    },
+                    "sales-playbook": {
+                        "title": "Dal primo saluto alla firma",
+                        "description": "Un ritmo concreto per accompagnare una buona conversazione lungo la pipeline di vendita.",
+                        "body-1": "Prima della prima chiamata, dedica cinque minuti a capire cosa sta realizzando il potenziale cliente e perché è il momento giusto per parlarne.",
+                        "body-2": "Dopo ogni conversazione, aggiorna la trattativa con il prossimo passo, il responsabile e la data prevista. Un passo chiaro vale più di una nota perfetta.",
+                        "body-3": "Invia al cliente un riepilogo utile e aggiorna il team quando la trattativa richiede un secondo parere."
+                    },
+                    "team-handbook": {
+                        "title": "Come collaboriamo",
+                        "description": "Piccoli accordi per collaborare con attenzione, concentrazione e umanità.",
+                        "body-1": "Annotiamo le decisioni vicino al lavoro e lasciamo spazio alla concentrazione tra una riunione e l'altra.",
+                        "body-2": "Quando qualcosa è bloccato, racconta cosa hai già provato e di cosa hai bisogno. Chiedere aiuto in tempo è un buon lavoro di squadra.",
+                        "body-3": "Diamo feedback con cura: siamo specifici sul lavoro, generosi sulle intenzioni e chiari sui prossimi passi."
+                    },
+                    "meeting-notes": {
+                        "title": "Una riunione che fa avanzare il lavoro",
+                        "description": "Una traccia riutilizzabile per riunioni efficaci e attività successive che non si perdono.",
+                        "body-1": "Obiettivo: quale decisione o risultato vogliamo raggiungere?",
+                        "body-2": "Note: annota contesto, opzioni discusse e decisioni prese.",
+                        "body-3": "Prossimi passi: assegna un responsabile e una data a ogni attività prima di concludere."
+                    },
+                    "expenses-guide": {
+                        "title": "Inserire una spesa, con semplicità",
+                        "description": "Una guida rapida per registrare le spese e tenere in ordine i giustificativi.",
+                        "body-1": "Apri Fatturazione e aggiungi una spesa. Scegli la categoria corretta per ritrovarla nei report giusti.",
+                        "body-2": "Inserisci data, importo e una breve descrizione. Allega la ricevuta per tenere insieme tutte le informazioni.",
+                        "body-3": "Controlla i dati prima di salvare. Se qualcosa richiede un altro controllo, lascia una nota al team."
+                    },
+                    "onboarding-checklist": {
+                        "title": "Checklist per i nuovi colleghi",
+                        "description": "Una checklist accogliente per aiutare una nuova persona a sentirsi a casa fin dai primi giorni.",
+                        "body-1": "Dalle il benvenuto, presentale una persona di riferimento e condividi gli accordi di lavoro del team.",
+                        "body-2": "Verifica che possa accedere al proprio spazio, alle attività e alle pagine necessarie.",
+                        "body-3": "Fissa un breve confronto a fine settimana per capire cosa è chiaro e cosa resta da scoprire."
+                    }
+                }
+            },
             "records": {
                 "overview": {
                     "title": "Records",
@@ -3306,6 +3414,7 @@
         "home": "Home",
         "billing": "Fatturazione",
         "sells": "Vendite",
+        "knowledge": "GestioPedia",
         "records": "Registri",
         "activities": "Attività",
         "team": "Squadra",

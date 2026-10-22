@@ -718,6 +718,114 @@
                     "section-4-description": "Member removal requires confirmation and MFA flow to reduce accidental or unauthorized actions."
                 }
             },
+            "knowledge": {
+                "brand": "GestioPedia",
+                "workspace": "Team knowledge",
+                "new-page": "New page",
+                "library": "Library",
+                "all-pages": "All pages",
+                "saved-pages": "Saved pages",
+                "side-tip-title": "A little knowledge goes far",
+                "side-tip-description": "Keep the small details somewhere everyone can find them.",
+                "contributors": "3 contributors",
+                "eyebrow": "Your team's shared memory",
+                "page-title": "Good work starts with context.",
+                "page-description": "A home for the playbooks, ideas and little how-tos that keep your team moving.",
+                "spotlight-label": "A good place to begin",
+                "spotlight-title": "Make the know-how you already have easy to find.",
+                "spotlight-description": "From a new teammate's first day to the next big deal, bring the answers out of chat and into the open.",
+                "spotlight-action": "Read the getting started guide",
+                "knowledge-pulse": "Knowledge pulse",
+                "pages-this-month": "pages created this month",
+                "scope": {
+                    "recent": "Recent",
+                    "popular": "Popular",
+                    "saved": "Saved"
+                },
+                "search-placeholder": "Search the library...",
+                "pages-heading": "Pages to explore",
+                "page-count": "{count, plural, one {# page} other {# pages}}",
+                "categories": {
+                    "guides": "Guides",
+                    "process": "Playbooks",
+                    "people": "People",
+                    "templates": "Templates"
+                },
+                "today": "Today",
+                "yesterday": "Yesterday",
+                "two-days": "2 days ago",
+                "three-days": "3 days ago",
+                "last-week": "Last week",
+                "empty-title": "No pages found",
+                "empty-description": "Try another search or explore a different collection.",
+                "remove-saved": "Remove from saved pages",
+                "save-page": "Save page",
+                "quick-read": "Quick read",
+                "edited": "Edited",
+                "preview-section": "In this guide · {number}",
+                "read-time": "{count, plural, one {# min read} other {# min read}}",
+                "linked-idea": "A thought to take with you",
+                "linked-idea-description": "The best documentation answers one real question. Add context as your team learns, and let every page grow with you.",
+                "open-page": "Open full page",
+                "you": "You",
+                "new-page-default-description": "A new note for the team knowledge library.",
+                "new-page-default-body": "Add the details your team will want to find later.",
+                "cancel": "Cancel",
+                "create-dialog": {
+                    "title": "Create a knowledge page",
+                    "description": "Start with a title, choose a place for it, and add a few useful details.",
+                    "title-label": "Page title",
+                    "title-placeholder": "e.g. How we run a project kick-off",
+                    "category-label": "Collection",
+                    "content-label": "What should the team know?",
+                    "content-placeholder": "Write a short summary, a checklist, or the first steps...",
+                    "create-button": "Add to library"
+                },
+                "documents": {
+                    "getting-started": {
+                        "title": "Welcome to the team",
+                        "description": "Your first-week map: the people, rituals and places that make work feel less like guesswork.",
+                        "body-1": "Start with the shared workspace. The home view brings your team's open tasks, calendar and recent activity together, so you can see what needs attention.",
+                        "body-2": "Keep project context in its workspace and durable how-tos here. If someone asks the same question twice, that's a good page waiting to happen.",
+                        "body-3": "Need a hand? Leave a note for your team or browse the people handbook to find the right person to ask."
+                    },
+                    "sales-playbook": {
+                        "title": "From first hello to signed",
+                        "description": "A practical rhythm for moving a good conversation through the sales pipeline.",
+                        "body-1": "Before the first call, take five minutes to learn what the prospect is building and why now is the right time to talk.",
+                        "body-2": "After each conversation, update the deal with its next step, owner and expected date. A clear next move is better than a perfect note.",
+                        "body-3": "Share a useful recap with the customer and keep the team in the loop when a deal needs a second set of eyes."
+                    },
+                    "team-handbook": {
+                        "title": "How we work together",
+                        "description": "The small agreements that make collaboration thoughtful, focused and human.",
+                        "body-1": "We write down decisions where the work happens, and make space for focused time between meetings.",
+                        "body-2": "When something is blocked, share what you tried and what would help. Asking early is a sign of good teamwork.",
+                        "body-3": "Give feedback with care: be specific about the work, generous about intent and clear about what comes next."
+                    },
+                    "meeting-notes": {
+                        "title": "A meeting that moves things forward",
+                        "description": "A reusable outline for thoughtful meetings and follow-through that sticks.",
+                        "body-1": "Purpose: What decision or outcome do we need by the end?",
+                        "body-2": "Notes: Capture the key context, options discussed and decisions made.",
+                        "body-3": "Next steps: Add an owner and a date to each action before everyone leaves."
+                    },
+                    "expenses-guide": {
+                        "title": "Submit an expense, the easy way",
+                        "description": "A quick walkthrough for recording expenses and keeping the paper trail tidy.",
+                        "body-1": "Open Billing and add a new expense. Choose the right category so it appears in the right place in your reports.",
+                        "body-2": "Add the date, amount and a short description. Attach the receipt so the details stay together.",
+                        "body-3": "Double-check the entry before saving. If something needs a second look, leave a note for the team."
+                    },
+                    "onboarding-checklist": {
+                        "title": "New teammate checklist",
+                        "description": "A friendly checklist to help someone feel at home in their first few days.",
+                        "body-1": "Say hello, introduce a buddy and share the team's working agreements.",
+                        "body-2": "Make sure they can access their workspace, tasks and the pages they need.",
+                        "body-3": "Book a short check-in at the end of the week to hear what's clear and what's still fuzzy."
+                    }
+                }
+            },
             "records": {
                 "overview": {
                     "title": "Records",
@@ -3316,6 +3424,7 @@
         "home": "Home",
         "billing": "Billing",
         "sells": "Sales",
+        "knowledge": "GestioPedia",
         "activities": "Activities",
         "records": "Records",
         "team": "Team",
