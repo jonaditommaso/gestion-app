@@ -720,7 +720,344 @@
             },
             "knowledge": {
                 "brand": "GestioPedia",
+                "details-title": "Details",
+                "close-sidebar": "Close library",
+                "open-sidebar": "Open library",
+                "home-label": "Home",
+                "pinned": "Pinned",
+                "sidebar": {
+                    "expand": "Expand sidebar",
+                    "collapse": "Collapse sidebar",
+                    "resize": "Resize sidebar"
+                },
+                "page-header": {
+                    "editors": "People editing this page"
+                },
+                "spaces": {
+                    "new": "New space",
+                    "create-title": "Create a space",
+                    "create-description": "Spaces separate pages by team or topic.",
+                    "name-placeholder": "Space name",
+                    "create": "Create space"
+                },
+                "tree": {
+                    "pages": "Page tree",
+                    "expand": "Expand page",
+                    "collapse": "Collapse page",
+                    "create-child": "Create subpage"
+                },
+                "navigation": {
+                    "back-home": "Back to home"
+                },
+                "page-status": {
+                    "label": "Page status",
+                    "draft": "Draft",
+                    "published": "Published",
+                    "review": "Needs review"
+                },
+                "table": {
+                    "title": "Title",
+                    "category": "Category",
+                    "responsible": "Owner",
+                    "status": "Status",
+                    "project": "Linked project",
+                    "tags": "Tags",
+                    "updated": "Last edited",
+                    "filter-space": "Filter by space",
+                    "filter-responsible": "Filter by owner",
+                    "filter-status": "Filter by status",
+                    "filter-tag": "Filter by tag",
+                    "filter-age": "Filter by age",
+                    "all-spaces": "All spaces",
+                    "all-responsibles": "All owners",
+                    "all-statuses": "All statuses",
+                    "all-tags": "All tags",
+                    "any-age": "Any time",
+                    "no-results": "No pages match these filters."
+                },
+                "panel": {
+                    "tabs": {
+                        "properties": "Properties",
+                        "linked": "Linked",
+                        "comments": "Comments",
+                        "history": "History"
+                    },
+                    "category": "Category",
+                    "responsible": "Owner",
+                    "status": "Status",
+                    "tags": "Tags",
+                    "add-tag": "Add tag",
+                    "link-project": "Link a project or deal",
+                    "link-page": "Link a mentioned page",
+                    "no-comments": "There are no comments on this page yet.",
+                    "comment-placeholder": "Write a comment...",
+                    "add-comment": "Comment",
+                    "history": "Version history",
+                    "save-version": "Save current version",
+                    "restore-version": "Restore this version",
+                    "version-restored": "Version restored (mock)"
+                },
+                "share": {
+                    "button": "Share",
+                    "title": "Share page",
+                    "inherited-title": "Inherited access",
+                    "inherited-description": "This page uses its space's access settings.",
+                    "restricted-title": "Restricted access",
+                    "restricted-description": "Only invited people can view it.",
+                    "copy-link": "Copy link",
+                    "copied": "Link copied",
+                    "link-copied": "Link copied to clipboard",
+                    "copy-error": "Could not copy the link",
+                    "export": "Export a copy",
+                    "pdf": "PDF",
+                    "word": "Word",
+                    "export-started": "Preparing export"
+                },
+                "properties": {
+                    "add-project": "Link a project",
+                    "no-project": "No project",
+                    "add-responsible": "Assign owner"
+                },
+                "page-actions": {
+                    "label": "Page actions",
+                    "copy-link": "Copy link",
+                    "link-copied": "Link copied",
+                    "copy-error": "Could not copy the link",
+                    "pin": "Pin page",
+                    "unpin": "Unpin page",
+                    "duplicate": "Duplicate page",
+                    "copy-suffix": "copy",
+                    "save-template": "Save as template",
+                    "template-saved": "Page saved as a template",
+                    "move": "Move to another space",
+                    "follow": "Follow page",
+                    "unfollow": "Unfollow page",
+                    "archive": "Archive",
+                    "delete": "Delete",
+                    "delete-title": "Delete page",
+                    "delete-description": "Delete “{title}”? This only affects the mock data.",
+                    "archive-title": "Archive page",
+                    "archive-description": "“{title}” will leave the active page tree."
+                },
+                "home": {
+                    "eyebrow": "Shared knowledge",
+                    "library-eyebrow": "Team library",
+                    "search-title": "Find the context you need",
+                    "search-placeholder": "What are you looking for?",
+                    "start": "Start",
+                    "recent": "Recent",
+                    "favorites": "Favorites",
+                    "favorite-empty": "Star pages to keep them here",
+                    "review-line": "{count, plural, one {You have # page to review →} other {You have # pages to review →}}",
+                    "no-pages": "No pages to show.",
+                    "no-review": "All caught up. No pages need review."
+                },
+                "pages-count": "{count, plural, one {# page in the library} other {# pages in the library}}",
+                "times": {
+                    "today": "today",
+                    "two-hours": "2 hours ago",
+                    "yesterday": "yesterday",
+                    "three-days": "3 days ago",
+                    "last-week": "last week"
+                },
+                "status": {
+                    "todo": "To do",
+                    "doing": "Doing",
+                    "done": "Done"
+                },
+                "editor": {
+                    "loading": "Opening the library...",
+                    "recent-eyebrow": "Your team, in context",
+                    "recent-title": "Pick up where we left off",
+                    "no-pages-title": "No pages yet",
+                    "no-pages-description": "Create a page to start sharing knowledge.",
+                    "title-label": "Page title",
+                    "icon-label": "Page emoji",
+                    "edited-by": "Edited {time} by {author}",
+                    "convert-task": "Convert to task",
+                    "comment-selection": "Comment",
+                    "comment-placeholder": "Comment on this text...",
+                    "add-comment": "Add comment",
+                    "index": "On this page",
+                    "mentions": "Mention",
+                    "mention-types": {
+                        "person": "Person",
+                        "page": "Page",
+                        "task": "Task",
+                        "deal": "Deal",
+                        "client": "Client"
+                    },
+                    "callout-placeholder": "Add a useful note...",
+                    "toggle-placeholder": "Collapsible section",
+                    "toggle-content": "Write the contents of this section.",
+                    "column": "Column {number}",
+                    "file-placeholder": "Attached file",
+                    "file-example": "Project brief.pdf",
+                    "attach-file": "Attach",
+                    "live-block": {
+                        "deal": "Deal",
+                        "kpi": "Tasks completed"
+                    },
+                    "write-placeholder": "Write something or type / to insert a block",
+                    "link-url": "Enter the link URL",
+                    "toolbar": {
+                        "bold": "Bold",
+                        "italic": "Italic",
+                        "code": "Code",
+                        "link": "Link"
+                    },
+                    "command-description": {
+                        "paragraph": "Simple text",
+                        "h2": "Section heading",
+                        "h3": "Subheading",
+                        "list": "List of items",
+                        "checklist": "Checklist",
+                        "quote": "Featured quote",
+                        "code": "Code block",
+                        "divider": "Visual divider",
+                        "table": "Editable table",
+                        "image": "Mock image",
+                        "link": "Add a link",
+                        "task": "Inline task",
+                        "kanban": "Filtered board",
+                        "callout": "Highlighted block"
+                    },
+                    "insert-block": "Insert block",
+                    "no-command": "No matching blocks",
+                    "add-block": "Add a block",
+                    "insert-menu": "Insert block",
+                    "toggle-check": "Toggle checklist item",
+                    "image-placeholder": "Choose an image to add to this page",
+                    "task-placeholder": "New task",
+                    "unassigned": "Unassigned",
+                    "placeholders": {
+                        "h2": "Heading",
+                        "h3": "Subheading",
+                        "bulletedList": "List item",
+                        "numberedList": "List item",
+                        "checklist": "Checklist item",
+                        "quote": "Write a quote",
+                        "code": "Write or paste code"
+                    },
+                    "commands": {
+                        "paragraph": "Paragraph",
+                        "h2": "Heading 2",
+                        "h3": "Heading 3",
+                        "bulletedList": "Bulleted list",
+                        "numberedList": "Numbered list",
+                        "checklist": "Checklist",
+                        "quote": "Quote",
+                        "code": "Code",
+                        "divider": "Divider",
+                        "table": "Table",
+                        "image": "Image",
+                        "link": "Link",
+                        "task": "Task",
+                        "kanban": "Filtered board",
+                        "deal": "Deal",
+                        "kpi": "KPI",
+                        "callout": "Callout",
+                        "callout-info": "Information callout",
+                        "callout-warning": "Warning callout",
+                        "callout-success": "Success callout",
+                        "toggle": "Collapsible section",
+                        "columns": "Columns",
+                        "status": "Status",
+                        "date": "Date",
+                        "file": "Image or file"
+                    },
+                    "table": {
+                        "project": "Project",
+                        "owner": "Owner",
+                        "status": "Status",
+                        "example-project": "Website launch",
+                        "example-owner": "Lucía"
+                    },
+                    "kanban": {
+                        "title": "Project board",
+                        "project": "Current project",
+                        "research": "Define scope",
+                        "kickoff": "Prepare kick-off",
+                        "brief": "Share the brief"
+                    }
+                },
+                "templates": {
+                    "title": "Choose a template",
+                    "description": "A simple starting point. You can edit every block later.",
+                    "hint": "Content stays on this page and can be changed whenever you like.",
+                    "pageTitles": {
+                        "blank": "Untitled",
+                        "guide": "New guide",
+                        "meeting": "Meeting notes",
+                        "playbook": "New playbook",
+                        "project": "New project"
+                    },
+                    "options": {
+                        "blank": {
+                            "title": "Blank",
+                            "description": "A clean page to start from scratch."
+                        },
+                        "guide": {
+                            "title": "Guide",
+                            "description": "Explain a topic one step at a time."
+                        },
+                        "meeting": {
+                            "title": "Meeting notes",
+                            "description": "Capture decisions and next steps."
+                        },
+                        "playbook": {
+                            "title": "Playbook / process",
+                            "description": "Document a process your team repeats."
+                        },
+                        "project": {
+                            "title": "Project with tasks",
+                            "description": "Project context and a project-filtered kanban board."
+                        }
+                    },
+                    "defaults": {
+                        "guide": {
+                            "heading": "What you need to know",
+                            "paragraph": "Briefly explain when to use this guide and who it is for.",
+                            "steps": "Steps"
+                        },
+                        "meeting": {
+                            "objective": "Objective",
+                            "decisions": "Decisions",
+                            "nextSteps": "Next steps"
+                        },
+                        "playbook": {
+                            "intro": "When to use this process and the outcome to expect.",
+                            "steps": "Process steps",
+                            "checklist": "Before wrapping up"
+                        },
+                        "project": {
+                            "intro": "Project context and tasks, all in one place.",
+                            "name": "New project"
+                        }
+                    }
+                },
+                "connected": {
+                    "title": "Connected",
+                    "tasks": "Linked tasks",
+                    "my-linked-tasks": "My linked tasks",
+                    "empty-tasks": "There are no tasks on this page yet.",
+                    "link-task": "Link a task",
+                    "no-available-tasks": "There are no tasks available to link.",
+                    "create-task": "Create task from this page",
+                    "default-task-title": "Next step · {title}",
+                    "related": "Related",
+                    "empty-related": "No project or deal is linked.",
+                    "this-page": "This page",
+                    "author": "Author",
+                    "last-edited": "Last edited",
+                    "backlinks": "Pages that mention it",
+                    "empty-backlinks": "No other pages link here yet.",
+                    "empty-page": "Open a page to see its connections.",
+                    "hide-panel": "Hide connected panel",
+                    "show-panel": "Show connected panel"
+                },
                 "workspace": "Team knowledge",
+                "saved": "Saved",
                 "new-page": "New page",
                 "library": "Library",
                 "all-pages": "All pages",
@@ -743,7 +1080,7 @@
                     "saved": "Saved"
                 },
                 "search-placeholder": "Search the library...",
-                "pages-heading": "Pages to explore",
+                "pages-heading": "Pages",
                 "page-count": "{count, plural, one {# page} other {# pages}}",
                 "categories": {
                     "guides": "Guides",
@@ -3543,6 +3880,7 @@
             "prospects": "Prospects",
             "charts": "Charts"
         },
+        "version-restored": "Version restored (mock)",
         "stages": {
             "LEADS": "New Leads",
             "QUALIFICATION": "Qualification",

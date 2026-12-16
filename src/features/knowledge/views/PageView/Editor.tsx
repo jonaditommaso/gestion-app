@@ -1,0 +1,361 @@
+"use client";
+
+import { useMemo } from "react";
+import { BubbleMenu, EditorContent, ReactRenderer, useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Link from "@tiptap/extension-link";
+import Placeholder from "@tiptap/extension-placeholder";
+import Mention from "@tiptap/extension-mention";
+import type { MentionNodeAttrs } from "@tiptap/extension-mention";
+import Table from "@tiptap/extension-table";
+import TableRow from "@tiptap/extension-table-row";
+import TableCell from "@tiptap/extension-table-cell";
+import TableHeader from "@tiptap/extension-table-header";
+import TaskList from "@tiptap/extension-task-list";
+import TaskItem from "@tiptap/extension-task-item";
+import Image from "@tiptap/extension-image";
+import { Extension, Node, mergeAttributes, type Editor as TiptapEditor } from "@tiptap/core";
+import { Suggestion, type SuggestionKeyDownProps, type SuggestionProps } from "@tiptap/suggestion";
+import tippy, { type Instance } from "tippy.js";
+import { Bold, Code2, Italic, Link2, ListTodo } from "lucide-react";
+import { useTranslations } from "next-intl";
+import type { EditorBlock, KnowledgePage } from "../../mocks/knowledgeData";
+import { mentionSuggestions } from "../../mocks/knowledgeData";
+import SlashMenu, { type SlashItem, type SlashMenuHandle } from "./SlashMenu";
+import MentionList, { type MentionItem, type MentionListHandle } from "./MentionList";
+
+type EditorProps = {
+    page: KnowledgePage;
+    onBlocksChange: (blocks: EditorBlock[]) => void;
+};
+
+type SlashMenuProps = SuggestionProps<SlashItem, SlashItem>;
+type MentionListProps = SuggestionProps<MentionItem, MentionNodeAttrs>;
+
+const MockBlock = Node.create({
+    name: "mockBlock",
+    group: "block",
+    atom: true,
+    addAttributes() {
+        return {
+            kind: { default: "task" },
+            text: { default: "" },
+            tone: { default: "info" },
+        };
+    },
+    parseHTML() {
+        return [{
+            tag: "div[data-mock-block]",
+            getAttrs: (element) => {
+                const node = element as HTMLElement;
+                return {
+                    kind: node.dataset.mockBlock ?? "task",
+                    text: node.dataset.text ?? node.textContent ?? "",
+                    tone: node.dataset.tone ?? "info",
+                };
+            },
+        }];
+    },
+    renderHTML({ HTMLAttributes }) {
+        const kind = String(HTMLAttributes.kind ?? "task");
+        const text = String(HTMLAttributes.text ?? "");
+        const tone = String(HTMLAttributes.tone ?? "info");
+        return ["div", mergeAttributes(HTMLAttributes, {
+            "data-mock-block": kind,
+            "data-tone": tone,
+            class: `knowledge-mock-block knowledge-mock-${kind}`,
+        }), text];
+    },
+});
+
+const createSlashSuggestionRenderer = () => {
+    let reactRenderer: ReactRenderer<SlashMenuHandle, SlashMenuProps> | null = null;
+    let popup: Instance | null = null;
+
+    return {
+        onStart(props: SlashMenuProps) {
+            reactRenderer = new ReactRenderer(SlashMenu, {
+                props,
+                editor: props.editor,
+            });
+            popup = tippy(document.body, {
+                getReferenceClientRect: () => props.clientRect?.() ?? new DOMRect(),
+                appendTo: () => document.body,
+                content: reactRenderer.element,
+                showOnCreate: true,
+                interactive: true,
+                trigger: "manual",
+                placement: "bottom-start",
+                maxWidth: "none",
+            });
+        },
+        onUpdate(props: SlashMenuProps) {
+            reactRenderer?.updateProps(props);
+            popup?.setProps({ getReferenceClientRect: () => props.clientRect?.() ?? new DOMRect() });
+        },
+        onKeyDown(props: SuggestionKeyDownProps) {
+            return reactRenderer?.ref?.onKeyDown(props) ?? false;
+        },
+        onExit() {
+            popup?.destroy();
+            reactRenderer?.destroy();
+            popup = null;
+            reactRenderer = null;
+        },
+    };
+};
+
+const createMentionSuggestionRenderer = () => {
+    let reactRenderer: ReactRenderer<MentionListHandle, MentionListProps> | null = null;
+    let popup: Instance | null = null;
+
+    return {
+        onStart(props: MentionListProps) {
+            reactRenderer = new ReactRenderer(MentionList, {
+                props,
+                editor: props.editor,
+            });
+            popup = tippy(document.body, {
+                getReferenceClientRect: () => props.clientRect?.() ?? new DOMRect(),
+                appendTo: () => document.body,
+                content: reactRenderer.element,
+                showOnCreate: true,
+                interactive: true,
+                trigger: "manual",
+                placement: "bottom-start",
+                maxWidth: "none",
+            });
+        },
+        onUpdate(props: MentionListProps) {
+            reactRenderer?.updateProps(props);
+            popup?.setProps({ getReferenceClientRect: () => props.clientRect?.() ?? new DOMRect() });
+        },
+        onKeyDown(props: SuggestionKeyDownProps) {
+            return reactRenderer?.ref?.onKeyDown(props) ?? false;
+        },
+        onExit() {
+            popup?.destroy();
+            reactRenderer?.destroy();
+            popup = null;
+            reactRenderer = null;
+        },
+    };
+};
+
+const executeSlashCommand = (editor: TiptapEditor, range: { from: number; to: number }, command: string) => {
+    editor.chain().focus().deleteRange(range).run();
+    if (command === "paragraph") editor.chain().focus().setParagraph().run();
+    if (command === "h2") editor.chain().focus().toggleHeading({ level: 2 }).run();
+    if (command === "h3") editor.chain().focus().toggleHeading({ level: 3 }).run();
+    if (command === "bulletedList") editor.chain().focus().toggleBulletList().run();
+    if (command === "numberedList") editor.chain().focus().toggleOrderedList().run();
+    if (command === "checklist") editor.chain().focus().toggleTaskList().run();
+    if (command === "quote") editor.chain().focus().toggleBlockquote().run();
+    if (command === "code") editor.chain().focus().toggleCodeBlock().run();
+    if (command === "divider") editor.chain().focus().setHorizontalRule().run();
+    if (command === "table") editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+    if (command === "image") editor.chain().focus().setImage({ src: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='360'%3E%3Crect width='100%25' height='100%25' fill='%23eef3eb'/%3E%3Cpath d='M0 290L260 120L430 250L610 90L960 320V360H0Z' fill='%23bfd0ba'/%3E%3C/svg%3E" }).run();
+    if (command === "link") editor.chain().focus().insertContent({
+        type: "text",
+        marks: [{ type: "link", attrs: { href: "https://" } }],
+        text: "https://",
+    }).run();
+    if (command === "task") editor.chain().focus().insertContent({ type: "mockBlock", attrs: { kind: "task", text: "Nueva tarea" } }).run();
+    if (command === "kanban") editor.chain().focus().insertContent({ type: "mockBlock", attrs: { kind: "kanban", text: "Tablero filtrado" } }).run();
+    if (command.startsWith("callout")) {
+        const tone = command === "callout-warning" ? "warning" : command === "callout-success" ? "success" : "info";
+        editor.chain().focus().insertContent({ type: "mockBlock", attrs: { kind: "callout", tone, text: "Información importante" } }).run();
+    }
+};
+
+const escapeHtml = (value: string) => value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const blocksToHtml = (blocks: EditorBlock[]) => blocks.map((block) => {
+    const text = escapeHtml(block.text ?? "");
+    if (block.type === "h2") return `<h2>${text}</h2>`;
+    if (block.type === "h3") return `<h3>${text}</h3>`;
+    if (block.type === "bulletedList") return `<ul><li><p>${text}</p></li></ul>`;
+    if (block.type === "numberedList") return `<ol><li><p>${text}</p></li></ol>`;
+    if (block.type === "checklist") return `<ul data-type="taskList"><li data-type="taskItem" data-checked="${block.checked ? "true" : "false"}"><label><input type="checkbox"${block.checked ? " checked" : ""}><span></span></label><div><p>${text}</p></div></li></ul>`;
+    if (block.type === "quote") return `<blockquote><p>${text}</p></blockquote>`;
+    if (block.type === "code") return `<pre><code>${text}</code></pre>`;
+    if (block.type === "divider") return "<hr>";
+    if (block.type === "table") return "<table><tbody><tr><th><p>Proyecto</p></th><th><p>Responsable</p></th><th><p>Estado</p></th></tr><tr><td><p>Proyecto actual</p></td><td><p>Equipo</p></td><td><p>En curso</p></td></tr></tbody></table>";
+    if (block.type === "image") return "<img src=\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='360'%3E%3Crect width='100%25' height='100%25' fill='%23eef3eb'/%3E%3Cpath d='M0 290L260 120L430 250L610 90L960 320V360H0Z' fill='%23bfd0ba'/%3E%3C/svg%3E\">";
+    if (block.type === "link") return `<p><a href="${text || "https://"}">${text || "https://"}</a></p>`;
+    if (block.type === "task") return `<div data-mock-block="task" data-text="${text}">${text}</div>`;
+    if (block.type === "kanban") return `<div data-mock-block="kanban" data-text="${text}">${text}</div>`;
+    if (block.type === "callout") {
+        const [tone, ...rest] = (block.text ?? "info").split(" · ");
+        return `<div data-mock-block="callout" data-tone="${escapeHtml(tone)}" data-text="${escapeHtml(rest.join(" · "))}">${escapeHtml(rest.join(" · "))}</div>`;
+    }
+    return `<p>${text}</p>`;
+}).join("");
+
+const htmlToBlocks = (html: string): EditorBlock[] => {
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    const blocks: EditorBlock[] = [];
+    const add = (type: EditorBlock["type"], text = "", checked?: boolean) => {
+        blocks.push({ id: `block-${Date.now()}-${blocks.length}`, type, text, ...(checked === undefined ? {} : { checked }) });
+    };
+
+    container.childNodes.forEach((node) => {
+        if (!(node instanceof HTMLElement)) return;
+        if (node.matches("h2")) add("h2", node.textContent ?? "");
+        else if (node.matches("h3")) add("h3", node.textContent ?? "");
+        else if (node.matches("blockquote")) add("quote", node.textContent ?? "");
+        else if (node.matches("pre")) add("code", node.textContent ?? "");
+        else if (node.matches("hr")) add("divider");
+        else if (node.matches("table")) add("table", node.textContent ?? "");
+        else if (node.matches("img")) add("image", node.getAttribute("src") ?? "");
+        else if (node.matches("div[data-mock-block]")) {
+            const kind = node.dataset.mockBlock;
+            if (kind === "task") add("task", node.textContent ?? "");
+            else if (kind === "kanban") add("kanban", node.textContent ?? "");
+            else if (kind === "callout") add("callout", `${node.dataset.tone ?? "info"} · ${node.textContent ?? ""}`);
+        } else if (node.matches("ul[data-type='taskList']")) {
+            node.querySelectorAll("li").forEach((item) => add("checklist", item.textContent ?? "", item.dataset.checked === "true"));
+        } else if (node.matches("ul")) {
+            node.querySelectorAll("li").forEach((item) => add("bulletedList", item.textContent ?? ""));
+        } else if (node.matches("ol")) {
+            node.querySelectorAll("li").forEach((item) => add("numberedList", item.textContent ?? ""));
+        } else add("paragraph", node.textContent ?? "");
+    });
+    return blocks;
+};
+
+const Editor = ({ page, onBlocksChange }: EditorProps) => {
+    const t = useTranslations("landing.docs.knowledge");
+    const slashItems = useMemo<SlashItem[]>(() => [
+        { id: "paragraph", label: t("editor.commands.paragraph"), description: t("editor.command-description.paragraph") },
+        { id: "h2", label: t("editor.commands.h2"), description: t("editor.command-description.h2") },
+        { id: "h3", label: t("editor.commands.h3"), description: t("editor.command-description.h3") },
+        { id: "bulletedList", label: t("editor.commands.bulletedList"), description: t("editor.command-description.list") },
+        { id: "numberedList", label: t("editor.commands.numberedList"), description: t("editor.command-description.list") },
+        { id: "checklist", label: t("editor.commands.checklist"), description: t("editor.command-description.checklist") },
+        { id: "quote", label: t("editor.commands.quote"), description: t("editor.command-description.quote") },
+        { id: "code", label: t("editor.commands.code"), description: t("editor.command-description.code") },
+        { id: "divider", label: t("editor.commands.divider"), description: t("editor.command-description.divider") },
+        { id: "table", label: t("editor.commands.table"), description: t("editor.command-description.table") },
+        { id: "image", label: t("editor.commands.image"), description: t("editor.command-description.image") },
+        { id: "link", label: t("editor.commands.link"), description: t("editor.command-description.link") },
+        { id: "task", label: t("editor.commands.task"), description: t("editor.command-description.task") },
+        { id: "kanban", label: t("editor.commands.kanban"), description: t("editor.command-description.kanban") },
+        { id: "callout-info", label: t("editor.commands.callout-info"), description: t("editor.command-description.callout") },
+        { id: "callout-warning", label: t("editor.commands.callout-warning"), description: t("editor.command-description.callout") },
+        { id: "callout-success", label: t("editor.commands.callout-success"), description: t("editor.command-description.callout") },
+    ], [t]);
+
+    const mentionItems = useMemo<MentionItem[]>(() => mentionSuggestions
+        .filter((item) => item.type === "person" || item.type === "page" || item.type === "task")
+        .map((item) => ({ id: `${item.type}-${item.label}`, label: item.label, detail: t(`editor.mention-types.${item.type}`) })), [t]);
+
+    const slashSuggestion = useMemo(() => ({
+        items: ({ query }: { query: string }) => slashItems.filter((item) => item.label.toLocaleLowerCase().includes(query.toLocaleLowerCase())),
+        command: ({ editor, range, props }: { editor: TiptapEditor; range: { from: number; to: number }; props: SlashItem }) => executeSlashCommand(editor, range, props.id),
+        render: createSlashSuggestionRenderer,
+    }), [slashItems]);
+
+    const mentionSuggestion = useMemo(() => ({
+        items: ({ query }: { query: string }) => mentionItems.filter((item) => item.label.toLocaleLowerCase().includes(query.toLocaleLowerCase())),
+        command: ({ editor, range, props }: { editor: TiptapEditor; range: { from: number; to: number }; props: MentionNodeAttrs }) => {
+            editor.chain().focus().deleteRange(range).insertContent({ type: "mention", attrs: { id: props.id, label: props.label } }).run();
+        },
+        render: createMentionSuggestionRenderer,
+    }), [mentionItems]);
+
+    const SlashCommand = useMemo(() => Extension.create({
+        name: "slashCommand",
+        addProseMirrorPlugins() {
+            return [Suggestion({ editor: this.editor, ...slashSuggestion })];
+        },
+    }), [slashSuggestion]);
+
+    const editor = useEditor({
+        immediatelyRender: false,
+        extensions: [
+            StarterKit.configure({ heading: { levels: [2, 3] } }),
+            Link.configure({ openOnClick: false }),
+            Placeholder.configure({ placeholder: t("editor.write-placeholder") }),
+            Table.configure({ resizable: true }),
+            TableRow,
+            TableHeader,
+            TableCell,
+            TaskList,
+            TaskItem.configure({ nested: true }),
+            Image,
+            Mention.configure({ suggestion: mentionSuggestion }),
+            MockBlock,
+            SlashCommand,
+        ],
+        content: blocksToHtml(page.blocks),
+        editorProps: { attributes: { class: "knowledge-editor-content" } },
+        onUpdate: ({ editor: currentEditor }) => onBlocksChange(htmlToBlocks(currentEditor.getHTML())),
+    });
+
+    if (!editor) return null;
+
+    const insertTaskFromSelection = () => {
+        const { from, to } = editor.state.selection;
+        const text = editor.state.doc.textBetween(from, to, " ").trim();
+        editor.chain().focus().deleteSelection().insertContent({ type: "mockBlock", attrs: { kind: "task", text: text || t("editor.task-placeholder") } }).run();
+    };
+
+    return (
+        <>
+            <BubbleMenu editor={editor} tippyOptions={{ duration: 100 }} shouldShow={({ state }) => !state.selection.empty}>
+                <div className="flex items-center gap-0.5 rounded-xl border border-[#dce5da] bg-white p-1 shadow-[0_10px_28px_rgba(27,54,39,0.14)]">
+                    <ToolbarButton active={editor.isActive("bold")} label={t("editor.toolbar.bold")} onClick={() => editor.chain().focus().toggleBold().run()}><Bold className="h-3.5 w-3.5" /></ToolbarButton>
+                    <ToolbarButton active={editor.isActive("italic")} label={t("editor.toolbar.italic")} onClick={() => editor.chain().focus().toggleItalic().run()}><Italic className="h-3.5 w-3.5" /></ToolbarButton>
+                    <ToolbarButton active={editor.isActive("code")} label={t("editor.toolbar.code")} onClick={() => editor.chain().focus().toggleCode().run()}><Code2 className="h-3.5 w-3.5" /></ToolbarButton>
+                    <ToolbarButton active={editor.isActive("link")} label={t("editor.toolbar.link")} onClick={() => {
+                        const href = window.prompt(t("editor.link-url"));
+                        if (href) editor.chain().focus().toggleLink({ href }).run();
+                    }}><Link2 className="h-3.5 w-3.5" /></ToolbarButton>
+                    <button type="button" onClick={insertTaskFromSelection} className="ml-1 flex h-7 items-center gap-1.5 rounded-lg px-2 text-[9px] font-semibold text-[#4e6953] hover:bg-[#edf4eb]">
+                        <ListTodo className="h-3.5 w-3.5" />
+                        {t("editor.convert-task")}
+                    </button>
+                </div>
+            </BubbleMenu>
+            <EditorContent editor={editor} />
+            <style jsx global>{`
+                .knowledge-editor-content { min-height: 260px; outline: none; color: #34443a; font-size: 16px; line-height: 1.7; }
+                .knowledge-editor-content p { margin: 0 0 0.9em; }
+                .knowledge-editor-content h2 { margin: 1.45em 0 0.55em; font-size: 24px; line-height: 1.35; font-weight: 650; letter-spacing: -0.025em; }
+                .knowledge-editor-content h3 { margin: 1.25em 0 0.45em; font-size: 18px; line-height: 1.4; font-weight: 650; }
+                .knowledge-editor-content ul, .knowledge-editor-content ol { padding-left: 1.35em; margin: 0.65em 0 1em; }
+                .knowledge-editor-content blockquote { border-left: 3px solid #bdd0b9; padding-left: 1em; color: #68766b; font-style: italic; }
+                .knowledge-editor-content pre { border-radius: 12px; background: #1d3025; color: #e7f1e5; padding: 1em; overflow-x: auto; }
+                .knowledge-editor-content table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+                .knowledge-editor-content th, .knowledge-editor-content td { border: 1px solid #dfe6dc; padding: 0.55em 0.7em; }
+                .knowledge-editor-content img { max-width: 100%; border-radius: 12px; }
+                .knowledge-editor-content [data-type='mention'] { border-radius: 999px; background: #eaf1e8; padding: 0.12em 0.45em; color: #496452; font-weight: 600; }
+                .knowledge-editor-content .knowledge-mock-block { margin: 1em 0; border: 1px solid #dce5da; border-radius: 12px; background: #f8faf7; padding: 0.85em 1em; color: #526258; }
+                .knowledge-editor-content .knowledge-mock-kanban { background: #f3f6f9; border-color: #dce3ea; }
+                .knowledge-editor-content .knowledge-mock-callout[data-tone='warning'] { background: #fff8e8; border-color: #ead8a9; color: #7a6226; }
+                .knowledge-editor-content .knowledge-mock-callout[data-tone='success'] { background: #eff8ef; border-color: #bad7b9; color: #3f6948; }
+            `}</style>
+        </>
+    );
+};
+
+type ToolbarButtonProps = {
+    active: boolean;
+    label: string;
+    onClick: () => void;
+    children: React.ReactNode;
+};
+
+const ToolbarButton = ({ active, label, onClick, children }: ToolbarButtonProps) => (
+    <button type="button" aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={onClick} className={`flex h-7 w-7 items-center justify-center rounded-lg ${active ? "bg-[#dce9da] text-[#31553b]" : "text-[#6d7b70] hover:bg-[#edf4eb]"}`}>
+        {children}
+    </button>
+);
+
+export default Editor;

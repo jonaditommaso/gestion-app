@@ -720,7 +720,344 @@
             },
             "knowledge": {
                 "brand": "GestioPedia",
+                "details-title": "Detalles",
+                "close-sidebar": "Cerrar biblioteca",
+                "open-sidebar": "Abrir biblioteca",
+                "home-label": "Inicio",
+                "pinned": "Fijadas",
+                "sidebar": {
+                    "expand": "Expandir barra lateral",
+                    "collapse": "Contraer barra lateral",
+                    "resize": "Redimensionar barra lateral"
+                },
+                "page-header": {
+                    "editors": "Personas que editan esta página"
+                },
+                "spaces": {
+                    "new": "Nuevo espacio",
+                    "create-title": "Crear espacio",
+                    "create-description": "Un espacio separa páginas por equipo o tema.",
+                    "name-placeholder": "Nombre del espacio",
+                    "create": "Crear espacio"
+                },
+                "tree": {
+                    "pages": "Árbol de páginas",
+                    "expand": "Expandir página",
+                    "collapse": "Contraer página",
+                    "create-child": "Crear subpágina"
+                },
+                "navigation": {
+                    "back-home": "Volver al inicio"
+                },
+                "page-status": {
+                    "label": "Estado de la página",
+                    "draft": "Borrador",
+                    "published": "Publicada",
+                    "review": "Por revisar"
+                },
+                "table": {
+                    "title": "Título",
+                    "category": "Categoría",
+                    "responsible": "Responsable",
+                    "status": "Estado",
+                    "project": "Proyecto vinculado",
+                    "tags": "Etiquetas",
+                    "updated": "Última edición",
+                    "filter-space": "Filtrar por espacio",
+                    "filter-responsible": "Filtrar por responsable",
+                    "filter-status": "Filtrar por estado",
+                    "filter-tag": "Filtrar por etiqueta",
+                    "filter-age": "Filtrar por antigüedad",
+                    "all-spaces": "Todos los espacios",
+                    "all-responsibles": "Todos los responsables",
+                    "all-statuses": "Todos los estados",
+                    "all-tags": "Todas las etiquetas",
+                    "any-age": "Cualquier fecha",
+                    "no-results": "No hay páginas que coincidan con estos filtros."
+                },
+                "panel": {
+                    "tabs": {
+                        "properties": "Propiedades",
+                        "linked": "Vinculado",
+                        "comments": "Comentarios",
+                        "history": "Historial"
+                    },
+                    "category": "Categoría",
+                    "responsible": "Responsable",
+                    "status": "Estado",
+                    "tags": "Etiquetas",
+                    "add-tag": "Agregar etiqueta",
+                    "link-project": "Vincular proyecto o trato",
+                    "link-page": "Vincular página mencionada",
+                    "no-comments": "Todavía no hay comentarios en esta página.",
+                    "comment-placeholder": "Escribí un comentario...",
+                    "add-comment": "Comentar",
+                    "history": "Historial de versiones",
+                    "save-version": "Guardar versión actual",
+                    "restore-version": "Restaurar esta versión",
+                    "version-restored": "Versión restaurada (mock)"
+                },
+                "share": {
+                    "button": "Compartir",
+                    "title": "Compartir página",
+                    "inherited-title": "Acceso heredado",
+                    "inherited-description": "La página usa el acceso de su espacio.",
+                    "restricted-title": "Acceso restringido",
+                    "restricted-description": "Solo las personas invitadas pueden verla.",
+                    "copy-link": "Copiar link",
+                    "copied": "Link copiado",
+                    "link-copied": "Link copiado al portapapeles",
+                    "copy-error": "No se pudo copiar el link",
+                    "export": "Exportar una copia",
+                    "pdf": "PDF",
+                    "word": "Word",
+                    "export-started": "Preparando la exportación"
+                },
+                "properties": {
+                    "add-project": "Vincular proyecto",
+                    "no-project": "Sin proyecto",
+                    "add-responsible": "Asignar responsable"
+                },
+                "page-actions": {
+                    "label": "Acciones de la página",
+                    "copy-link": "Copiar link",
+                    "link-copied": "Link copiado",
+                    "copy-error": "No se pudo copiar el link",
+                    "pin": "Fijar página",
+                    "unpin": "Desfijar página",
+                    "duplicate": "Duplicar página",
+                    "copy-suffix": "copia",
+                    "save-template": "Guardar como plantilla",
+                    "template-saved": "Página guardada como plantilla",
+                    "move": "Mover a otro espacio",
+                    "follow": "Seguir página",
+                    "unfollow": "Dejar de seguir",
+                    "archive": "Archivar",
+                    "delete": "Eliminar",
+                    "delete-title": "Eliminar página",
+                    "delete-description": "¿Querés eliminar “{title}”? Esta acción solo afecta el mock.",
+                    "archive-title": "Archivar página",
+                    "archive-description": "La página “{title}” dejará de aparecer en el árbol activo."
+                },
+                "home": {
+                    "eyebrow": "Conocimiento compartido",
+                    "library-eyebrow": "Biblioteca del equipo",
+                    "search-title": "Encontrá el contexto que necesitás",
+                    "search-placeholder": "¿Qué buscás?",
+                    "start": "Empezar",
+                    "recent": "Recientes",
+                    "favorites": "Favoritas",
+                    "favorite-empty": "Marcá páginas con ★ para tenerlas acá",
+                    "review-line": "{count, plural, one {Tenés # página por revisar →} other {Tenés # páginas por revisar →}}",
+                    "no-pages": "No hay páginas para mostrar.",
+                    "no-review": "Todo está al día. No hay páginas por revisar."
+                },
+                "pages-count": "{count, plural, one {# página} other {# páginas}} en la biblioteca",
+                "times": {
+                    "today": "hoy",
+                    "two-hours": "hace 2 horas",
+                    "yesterday": "ayer",
+                    "three-days": "hace 3 días",
+                    "last-week": "la semana pasada"
+                },
+                "status": {
+                    "todo": "To do",
+                    "doing": "Doing",
+                    "done": "Done"
+                },
+                "editor": {
+                    "loading": "Abriendo la biblioteca...",
+                    "recent-eyebrow": "Tu equipo, en contexto",
+                    "recent-title": "Seguí por donde íbamos",
+                    "no-pages-title": "Todavía no hay páginas",
+                    "no-pages-description": "Creá una página para empezar a compartir conocimiento.",
+                    "title-label": "Título de la página",
+                    "icon-label": "Emoji de la página",
+                    "edited-by": "Editado {time} por {author}",
+                    "convert-task": "Convertir en tarea",
+                    "comment-selection": "Comentar",
+                    "comment-placeholder": "Dejá un comentario sobre este texto...",
+                    "add-comment": "Agregar comentario",
+                    "index": "En esta página",
+                    "mentions": "Mencionar",
+                    "mention-types": {
+                        "person": "Persona",
+                        "page": "Página",
+                        "task": "Tarea",
+                        "deal": "Trato",
+                        "client": "Cliente"
+                    },
+                    "callout-placeholder": "Agregá un dato útil...",
+                    "toggle-placeholder": "Sección desplegable",
+                    "toggle-content": "Escribí el contenido de esta sección.",
+                    "column": "Columna {number}",
+                    "file-placeholder": "Archivo adjunto",
+                    "file-example": "Brief de proyecto.pdf",
+                    "attach-file": "Adjuntar",
+                    "live-block": {
+                        "deal": "Trato",
+                        "kpi": "Tareas completadas"
+                    },
+                    "write-placeholder": "Escribí algo o usá / para insertar un bloque",
+                    "link-url": "Ingresá la URL del enlace",
+                    "toolbar": {
+                        "bold": "Negrita",
+                        "italic": "Cursiva",
+                        "code": "Código",
+                        "link": "Enlace"
+                    },
+                    "command-description": {
+                        "paragraph": "Texto simple",
+                        "h2": "Título de sección",
+                        "h3": "Subtítulo",
+                        "list": "Lista de elementos",
+                        "checklist": "Lista para completar",
+                        "quote": "Cita destacada",
+                        "code": "Bloque de código",
+                        "divider": "Separador visual",
+                        "table": "Tabla editable",
+                        "image": "Imagen mock",
+                        "link": "Agregar enlace",
+                        "task": "Tarea inline",
+                        "kanban": "Tablero filtrado",
+                        "callout": "Bloque destacado"
+                    },
+                    "insert-block": "Insertar bloque",
+                    "no-command": "No hay bloques que coincidan",
+                    "add-block": "Agregar un bloque",
+                    "insert-menu": "Insertar bloque",
+                    "toggle-check": "Marcar elemento",
+                    "image-placeholder": "Elegí una imagen para agregarla a esta página",
+                    "task-placeholder": "Nueva tarea",
+                    "unassigned": "Sin asignar",
+                    "placeholders": {
+                        "h2": "Encabezado",
+                        "h3": "Subencabezado",
+                        "bulletedList": "Elemento de lista",
+                        "numberedList": "Elemento de lista",
+                        "checklist": "Elemento para completar",
+                        "quote": "Escribí una cita",
+                        "code": "Escribí o pegá código"
+                    },
+                    "commands": {
+                        "paragraph": "Párrafo",
+                        "h2": "Encabezado 2",
+                        "h3": "Encabezado 3",
+                        "bulletedList": "Lista con viñetas",
+                        "numberedList": "Lista numerada",
+                        "checklist": "Checklist",
+                        "quote": "Cita",
+                        "code": "Código",
+                        "divider": "Separador",
+                        "table": "Tabla",
+                        "image": "Imagen",
+                        "link": "Enlace",
+                        "task": "Tarea",
+                        "kanban": "Tablero filtrado",
+                        "deal": "Trato",
+                        "kpi": "KPI",
+                        "callout": "Aviso o destacado",
+                        "callout-info": "Callout informativo",
+                        "callout-warning": "Callout de aviso",
+                        "callout-success": "Callout de éxito",
+                        "toggle": "Sección desplegable",
+                        "columns": "Columnas",
+                        "status": "Estado",
+                        "date": "Fecha",
+                        "file": "Imagen o archivo"
+                    },
+                    "table": {
+                        "project": "Proyecto",
+                        "owner": "Responsable",
+                        "status": "Estado",
+                        "example-project": "Lanzamiento web",
+                        "example-owner": "Lucía"
+                    },
+                    "kanban": {
+                        "title": "Tablero del proyecto",
+                        "project": "Proyecto actual",
+                        "research": "Definir alcance",
+                        "kickoff": "Preparar kick-off",
+                        "brief": "Compartir brief"
+                    }
+                },
+                "templates": {
+                    "title": "Elegí una plantilla",
+                    "description": "Un punto de partida simple. Después podés editar cada bloque.",
+                    "hint": "El contenido queda en esta página y podés ajustarlo cuando quieras.",
+                    "pageTitles": {
+                        "blank": "Sin título",
+                        "guide": "Guía nueva",
+                        "meeting": "Notas de reunión",
+                        "playbook": "Playbook nuevo",
+                        "project": "Proyecto nuevo"
+                    },
+                    "options": {
+                        "blank": {
+                            "title": "En blanco",
+                            "description": "Una página limpia para empezar de cero."
+                        },
+                        "guide": {
+                            "title": "Guía",
+                            "description": "Explicá un tema paso a paso."
+                        },
+                        "meeting": {
+                            "title": "Notas de reunión",
+                            "description": "Registrá acuerdos y próximos pasos."
+                        },
+                        "playbook": {
+                            "title": "Playbook / proceso",
+                            "description": "Documentá un proceso que se repite."
+                        },
+                        "project": {
+                            "title": "Proyecto con tareas",
+                            "description": "Contexto del proyecto y tablero kanban filtrado."
+                        }
+                    },
+                    "defaults": {
+                        "guide": {
+                            "heading": "Qué necesitás saber",
+                            "paragraph": "Contá en pocas palabras cuándo usar esta guía y para quién está pensada.",
+                            "steps": "Pasos"
+                        },
+                        "meeting": {
+                            "objective": "Objetivo",
+                            "decisions": "Acuerdos",
+                            "nextSteps": "Próximos pasos"
+                        },
+                        "playbook": {
+                            "intro": "Cuándo usar este proceso y cuál es el resultado esperado.",
+                            "steps": "Pasos del proceso",
+                            "checklist": "Antes de cerrar"
+                        },
+                        "project": {
+                            "intro": "El contexto y las tareas de este proyecto, en un mismo lugar.",
+                            "name": "Proyecto nuevo"
+                        }
+                    }
+                },
+                "connected": {
+                    "title": "Conectado",
+                    "tasks": "Tareas vinculadas",
+                    "my-linked-tasks": "Mis tareas vinculadas",
+                    "empty-tasks": "Todavía no hay tareas en esta página.",
+                    "link-task": "Vincular tarea",
+                    "no-available-tasks": "No hay tareas disponibles para vincular.",
+                    "create-task": "Crear tarea desde esta página",
+                    "default-task-title": "Próximo paso · {title}",
+                    "related": "Relacionado",
+                    "empty-related": "No hay un proyecto o deal vinculado.",
+                    "this-page": "Esta página",
+                    "author": "Autor",
+                    "last-edited": "Última edición",
+                    "backlinks": "Páginas que la mencionan",
+                    "empty-backlinks": "Todavía ninguna otra página enlaza a esta.",
+                    "empty-page": "Abrí una página para ver sus conexiones.",
+                    "hide-panel": "Ocultar panel conectado",
+                    "show-panel": "Mostrar panel conectado"
+                },
                 "workspace": "Conocimiento del equipo",
+                "saved": "Guardado",
                 "new-page": "Nueva página",
                 "library": "Biblioteca",
                 "all-pages": "Todas las páginas",
@@ -743,7 +1080,7 @@
                     "saved": "Guardadas"
                 },
                 "search-placeholder": "Buscar en la biblioteca...",
-                "pages-heading": "Páginas para explorar",
+                "pages-heading": "Páginas",
                 "page-count": "{count, plural, one {# página} other {# páginas}}",
                 "categories": {
                     "guides": "Guías",
@@ -3543,6 +3880,7 @@
             "prospects": "Prospectos",
             "charts": "Gráficos"
         },
+        "version-restored": "Versión restaurada (mock)",
         "stages": {
             "LEADS": "Leads Nuevos",
             "QUALIFICATION": "Calificación",
