@@ -372,22 +372,22 @@ const KnowledgeView = () => {
                                         setIsSidebarOpen((open) => !open);
                                         setIsSidebarCollapsed(false);
                                     }}
-                                    className="flex rounded-md p-1.5 text-[#768378] hover:bg-[#f1f5ef]"
+                                    className="flex rounded-md p-1.5 text-muted-foreground hover:bg-muted"
                                 >
                                     {isSidebarOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
                                 </button>
                             ) : (
                                 <>
-                                    <button type="button" aria-label={t("sidebar.expand")} onClick={() => setIsSidebarCollapsed((collapsed) => !collapsed)} className="hidden rounded-md p-1.5 text-[#768378] hover:bg-[#f1f5ef] lg:flex">
+                                    <button type="button" aria-label={t("sidebar.expand")} onClick={() => setIsSidebarCollapsed((collapsed) => !collapsed)} className="hidden rounded-md p-1.5 text-muted-foreground hover:bg-muted lg:flex">
                                         {isSidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
                                     </button>
-                                    <button type="button" aria-label={t("open-sidebar")} onClick={() => setIsSidebarOpen(true)} className="mr-1 rounded-md p-1.5 text-[#6e7c71] hover:bg-[#f1f5ef] lg:hidden">
+                                    <button type="button" aria-label={t("open-sidebar")} onClick={() => setIsSidebarOpen(true)} className="mr-1 rounded-md p-1.5 text-muted-foreground hover:bg-muted lg:hidden">
                                         <Menu className="h-4 w-4" />
                                     </button>
                                 </>
                             )}
-                            <span className="text-[11px] font-semibold text-[#55745b]">GestioPedia</span>
-                            {viewMode === "table" && <span className="text-[10px] text-[#c5ccc5]">/ {t("all-pages")}</span>}
+                            <span className="text-[11px] font-semibold text-[#55745b] dark:text-emerald-300">GestioPedia</span>
+                            {viewMode === "table" && <span className="text-[10px] text-muted-foreground">/ {t("all-pages")}</span>}
                         </div>
                     </header>
                 )}

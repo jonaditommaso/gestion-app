@@ -44,51 +44,51 @@ const PageHeader = ({ page, breadcrumbs, pinned, connectedCount, panelOpen, side
 
     return (
         <>
-            <header className="shrink-0 border-b border-[#e8ece6] bg-white/95">
+            <header className="shrink-0 border-b border-sidebar-border bg-sidebar-accent">
                 <div className="flex h-[54px] items-center justify-between gap-3 px-3 sm:px-5">
                     <div className="flex min-w-0 items-center gap-1 text-[10px]">
-                        <button type="button" aria-label={sidebarCollapsed ? t("sidebar.expand") : t("sidebar.collapse")} onClick={onToggleSidebar} className="mr-1 hidden rounded-md p-1.5 text-[#768378] hover:bg-[#f1f5ef] lg:flex">
+                        <button type="button" aria-label={sidebarCollapsed ? t("sidebar.expand") : t("sidebar.collapse")} onClick={onToggleSidebar} className="mr-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-muted lg:flex">
                             {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
                         </button>
-                        <button type="button" aria-label={t("open-sidebar")} onClick={onToggleSidebar} className="mr-1 rounded-md p-1.5 text-[#6e7c71] hover:bg-[#f1f5ef] lg:hidden">
+                        <button type="button" aria-label={t("open-sidebar")} onClick={onToggleSidebar} className="mr-1 rounded-md p-1.5 text-muted-foreground hover:bg-muted lg:hidden">
                             <Menu className="h-4 w-4" />
                         </button>
-                        <button type="button" aria-label={t("navigation.back-home")} onClick={onGoHome} className="mr-1 rounded-md p-1.5 text-[#758176] transition-colors hover:bg-[#f1f5ef] hover:text-[#365540]">
+                        <button type="button" aria-label={t("navigation.back-home")} onClick={onGoHome} className="mr-1 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                             <ArrowLeft className="h-3.5 w-3.5" />
                         </button>
-                        <button type="button" onClick={onGoHome} className="shrink-0 font-semibold text-[#55745b] transition-colors hover:text-[#284d34]">{t("brand")}</button>
+                        <button type="button" onClick={onGoHome} className="shrink-0 font-semibold text-[#55745b] transition-colors hover:text-foreground dark:text-emerald-300">{t("brand")}</button>
                         {breadcrumbs.map((crumb) => (
                             <span key={crumb.id} className="flex min-w-0 items-center gap-1">
-                                <ChevronRight className="h-3 w-3 shrink-0 text-[#bdc6bd]" />
-                                <button type="button" onClick={() => onOpenPage(crumb.id)} className={`max-w-[150px] truncate ${crumb.id === page.id ? "font-semibold text-[#536458]" : "text-[#89948b] hover:text-[#365540]"}`}>{crumb.title}</button>
+                                <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />
+                                <button type="button" onClick={() => onOpenPage(crumb.id)} className={`max-w-[150px] truncate ${crumb.id === page.id ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"}`}>{crumb.title}</button>
                             </span>
                         ))}
-                        <span className={`ml-2 hidden rounded-full px-2 py-1 text-[9px] font-semibold sm:inline-flex ${page.status === "published" ? "bg-[#eaf4ed] text-[#356a4c]" : page.status === "review" ? "bg-[#fbf2df] text-[#8b6a24]" : "bg-[#f0f2ef] text-[#707b71]"}`}>
+                        <span className={`ml-2 hidden rounded-full px-2 py-1 text-[9px] font-semibold sm:inline-flex ${page.status === "published" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : page.status === "review" ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : "bg-muted text-muted-foreground"}`}>
                             {t(`page-status.${page.status}`)}
                         </span>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                        <span className="hidden items-center gap-1 text-[9px] text-[#8a968d] sm:flex">
+                        <span className="hidden items-center gap-1 text-[9px] text-muted-foreground sm:flex">
                             <Check className="h-3 w-3" />
                             {t("saved")}
                         </span>
-                        <button type="button" onClick={onTogglePanel} aria-label={panelOpen ? t("connected.hide-panel") : t("connected.show-panel")} aria-expanded={panelOpen} className={`flex h-8 items-center gap-1.5 rounded-lg border px-2 text-[9px] transition-colors ${panelOpen ? "border-[#cbd8c8] bg-[#f3f7f1] text-[#486a4e]" : "border-[#e6ebe4] text-[#748076] hover:bg-[#f6f8f5]"}`}>
+                        <button type="button" onClick={onTogglePanel} aria-label={panelOpen ? t("connected.hide-panel") : t("connected.show-panel")} aria-expanded={panelOpen} className={`flex h-8 items-center gap-1.5 rounded-lg border border-border px-2 text-[9px] transition-colors ${panelOpen ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                             {panelOpen ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRightOpen className="h-3.5 w-3.5" />}
                             <span className="hidden sm:inline">{t("details-title")}</span>
-                            {connectedCount > 0 && <span className="rounded-full bg-[#e9ede7] px-1.5 py-0.5 text-[8px] tabular-nums text-[#748176]">{connectedCount}</span>}
+                            {connectedCount > 0 && <span className="rounded-full bg-background px-1.5 py-0.5 text-[8px] tabular-nums text-muted-foreground">{connectedCount}</span>}
                         </button>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <button type="button" aria-label={t("page-actions.label")} className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e7ebe5] text-[#78847a] hover:bg-[#f5f7f3]">
+                                <button type="button" aria-label={t("page-actions.label")} className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground">
                                     <MoreHorizontal className="h-4 w-4" />
                                 </button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-52 rounded-xl border-[#e2e8e0] p-1.5">
+                            <DropdownMenuContent align="end" className="w-52 rounded-xl border-border p-1.5">
                                 <DropdownMenuItem onSelect={() => onAction("copy")} className="rounded-lg py-2 text-[10px]">{t("page-actions.copy-link")}</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => onAction("pin")} className="rounded-lg py-2 text-[10px]">{pinned ? t("page-actions.unpin") : t("page-actions.pin")}</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => onAction("duplicate")} className="rounded-lg py-2 text-[10px]">{t("page-actions.duplicate")}</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => onAction("template")} className="rounded-lg py-2 text-[10px]">{t("page-actions.save-template")}</DropdownMenuItem>
-                                <DropdownMenuSeparator className="bg-[#edf0eb]" />
+                                <DropdownMenuSeparator className="bg-border" />
                                 <DropdownMenuItem onSelect={() => setConfirmArchive(true)} className="rounded-lg py-2 text-[10px]">{t("page-actions.archive")}</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => setConfirmDelete(true)} className="rounded-lg py-2 text-[10px] text-red-600 focus:text-red-700">{t("page-actions.delete")}</DropdownMenuItem>
                             </DropdownMenuContent>
@@ -98,9 +98,9 @@ const PageHeader = ({ page, breadcrumbs, pinned, connectedCount, panelOpen, side
             </header>
 
             <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-                <DialogContent className="max-w-[390px] rounded-2xl border-[#e2e8e0]">
+                <DialogContent className="max-w-[390px] rounded-2xl border-border">
                     <DialogHeader>
-                        <DialogTitle className="text-[16px] text-[#314638]">{t("page-actions.delete-title")}</DialogTitle>
+                        <DialogTitle className="text-[16px] text-foreground">{t("page-actions.delete-title")}</DialogTitle>
                         <DialogDescription className="text-[11px]">{t("page-actions.delete-description", { title: page.title })}</DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -113,9 +113,9 @@ const PageHeader = ({ page, breadcrumbs, pinned, connectedCount, panelOpen, side
                 </DialogContent>
             </Dialog>
             <Dialog open={confirmArchive} onOpenChange={setConfirmArchive}>
-                <DialogContent className="max-w-[390px] rounded-2xl border-[#e2e8e0]">
+                <DialogContent className="max-w-[390px] rounded-2xl border-border">
                     <DialogHeader>
-                        <DialogTitle className="text-[16px] text-[#314638]">{t("page-actions.archive-title")}</DialogTitle>
+                        <DialogTitle className="text-[16px] text-foreground">{t("page-actions.archive-title")}</DialogTitle>
                         <DialogDescription className="text-[11px]">{t("page-actions.archive-description", { title: page.title })}</DialogDescription>
                     </DialogHeader>
                     <DialogFooter>

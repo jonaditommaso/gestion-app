@@ -22,8 +22,8 @@ const PageEditor = ({
 
     if (isLoading) {
         return (
-            <div className="flex h-full flex-col items-center justify-center gap-3 text-[#87938a]">
-                <LoaderCircle className="h-5 w-5 animate-spin text-[#53785a]" />
+            <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
+                <LoaderCircle className="h-5 w-5 animate-spin" />
                 <p className="text-[11px]">{t("editor.loading")}</p>
             </div>
         );
@@ -36,7 +36,7 @@ const PageEditor = ({
                     aria-label={t("editor.title-label")}
                     value={page.title}
                     onChange={(event) => onTitleChange(event.target.value)}
-                    className="w-full border-0 bg-transparent p-0 text-[36px] font-semibold leading-tight tracking-[-0.045em] text-[#25392c] outline-none placeholder:text-[#b2bbb2] focus:ring-0"
+                    className="w-full border-0 bg-transparent p-0 text-[36px] font-semibold leading-tight tracking-[-0.045em] text-foreground outline-none placeholder:text-muted-foreground focus:ring-0"
                 />
             </div>
             <Editor key={page.id} page={page} onBlocksChange={onBlocksChange} />

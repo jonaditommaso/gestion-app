@@ -39,10 +39,10 @@ const PageTreeItem = ({ page, pages, activePageId, depth, onSelect, onCreateChil
                     if (draggedId && draggedId !== page.id) onDropPage(draggedId, page.id);
                 }}
                 style={{ paddingLeft: `${8 + depth * 12}px` }}
-                className={`group/tree-item flex h-8 items-center gap-1 rounded-lg pr-1.5 ${isActive ? "bg-[#eaf1e8] text-[#234630]" : "text-[#657268] hover:bg-[#f1f4ef] hover:text-[#294b35]"}`}
+                className={`group/tree-item flex h-8 items-center gap-1 rounded-lg pr-1.5 ${isActive ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"}`}
             >
                 {children.length ? (
-                    <button type="button" aria-label={expanded ? collapseLabel : expandLabel} onClick={() => setExpanded((current) => !current)} className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#89958b] hover:bg-white/70">
+                    <button type="button" aria-label={expanded ? collapseLabel : expandLabel} onClick={() => setExpanded((current) => !current)} className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-sidebar-accent">
                         <ChevronRight className={`h-3 w-3 transition-transform ${expanded ? "rotate-90" : ""}`} />
                     </button>
                 ) : <span className="w-5 shrink-0" />}
@@ -53,7 +53,7 @@ const PageTreeItem = ({ page, pages, activePageId, depth, onSelect, onCreateChil
                     <CategoryMark category={page.category} label="" />
                     <span className="truncate text-[10px] font-medium">{page.title}</span>
                 </button>
-                <button type="button" aria-label={createChildLabel} onClick={() => onCreateChild(page.id)} className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#849186] opacity-0 hover:bg-white hover:text-[#3e7049] group-hover/tree-item:opacity-100">
+                <button type="button" aria-label={createChildLabel} onClick={() => onCreateChild(page.id)} className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 hover:bg-sidebar-accent hover:text-sidebar-foreground group-hover/tree-item:opacity-100">
                     <FilePlus2 className="h-3 w-3" />
                 </button>
             </div>

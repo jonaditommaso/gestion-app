@@ -33,29 +33,29 @@ const SpaceSwitcher = ({ spaces, activeSpaceId, onSelect, onCreateSpace }: Space
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <button type="button" className="flex h-9 w-full items-center gap-2 rounded-lg border border-background bg-sidebar px-2.5 text-left text-[11px] font-semibold text-muted-foreground hover:bg-muted-foreground/20">
-                        <Shapes className="h-3.5 w-3.5 text-[#6b826e]" />
+                        <Shapes className="h-3.5 w-3.5 text-muted-foreground" />
                         <span className="min-w-0 flex-1 truncate">{activeSpace.name}</span>
-                        <ChevronDown className="h-3 w-3 text-[#9aa49c]" />
+                        <ChevronDown className="h-3 w-3 text-muted-foreground" />
                     </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-[230px] rounded-xl border-[#e2e8e0] p-1.5">
+                <DropdownMenuContent align="start" className="w-[230px] rounded-xl border-border p-1.5">
                     {spaces.map((space) => (
-                        <DropdownMenuItem key={space.id} onSelect={() => onSelect(space.id)} className="rounded-lg py-2 text-[11px] focus:bg-[#f1f5ef]">
-                            <Shapes className="mr-2 h-3.5 w-3.5 text-[#6b826e]" />
+                        <DropdownMenuItem key={space.id} onSelect={() => onSelect(space.id)} className="rounded-lg py-2 text-[11px] focus:bg-accent focus:text-accent-foreground">
+                            <Shapes className="mr-2 h-3.5 w-3.5 text-muted-foreground" />
                             {space.name}
                         </DropdownMenuItem>
                     ))}
-                    <DropdownMenuSeparator className="bg-[#edf0eb]" />
-                    <DropdownMenuItem onSelect={() => setCreateOpen(true)} className="rounded-lg py-2 text-[11px] text-[#55765a] focus:bg-[#f1f5ef]">
+                    <DropdownMenuSeparator className="bg-border" />
+                    <DropdownMenuItem onSelect={() => setCreateOpen(true)} className="rounded-lg py-2 text-[11px] focus:bg-accent focus:text-accent-foreground">
                         <Plus className="mr-2 h-3.5 w-3.5" />
                         {t("spaces.new")}
                     </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
             <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-                <DialogContent className="max-w-[390px] rounded-2xl border-[#e2e8e0]">
+                <DialogContent className="max-w-[390px] rounded-2xl border-border">
                     <DialogHeader>
-                        <DialogTitle className="text-[16px] text-[#314638]">{t("spaces.create-title")}</DialogTitle>
+                        <DialogTitle className="text-[16px] text-foreground">{t("spaces.create-title")}</DialogTitle>
                         <DialogDescription className="text-[11px]">{t("spaces.create-description")}</DialogDescription>
                     </DialogHeader>
                     <form onSubmit={(event) => {

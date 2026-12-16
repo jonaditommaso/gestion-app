@@ -66,7 +66,7 @@ const PagesTableView = ({ pages, spaces, initialStatusFilter = "all", onSelectPa
         }
     };
 
-    const filterClass = "h-8 min-w-[110px] rounded-lg border border-[#e4e9e1] bg-white px-2.5 text-[10px] text-[#627064] outline-none focus:border-[#a7bba4]";
+    const filterClass = "h-8 min-w-[110px] rounded-lg border border-input bg-background px-2.5 text-[10px] text-foreground outline-none focus:border-ring";
     const columnLabel: Record<SortKey, string> = {
         title: t("table.title"),
         category: t("table.category"),
@@ -80,8 +80,8 @@ const PagesTableView = ({ pages, spaces, initialStatusFilter = "all", onSelectPa
     return (
         <div className="mx-auto w-full max-w-[1320px] px-5 pb-10 pt-7 sm:px-8">
             <div className="mb-6">
-                <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.17em] text-[#788d79]">{t("home.library-eyebrow")}</p>
-                <h1 className="text-[26px] font-semibold tracking-[-0.045em] text-[#273b2e]">{t("all-pages")}</h1>
+                <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.17em] text-muted-foreground">{t("home.library-eyebrow")}</p>
+                <h1 className="text-[26px] font-semibold tracking-[-0.045em] text-foreground">{t("all-pages")}</h1>
             </div>
             <div className="mb-4 flex flex-wrap gap-2">
                 <select aria-label={t("table.filter-space")} value={spaceFilter} onChange={(event) => setSpaceFilter(event.target.value)} className={filterClass}>
@@ -105,13 +105,13 @@ const PagesTableView = ({ pages, spaces, initialStatusFilter = "all", onSelectPa
                     {["today", "two-hours", "yesterday", "three-days", "last-week"].map((age) => <option key={age} value={age}>{t(`times.${age}`)}</option>)}
                 </select>
             </div>
-            <div className="overflow-x-auto rounded-xl border border-[#e5eae3] bg-white">
+            <div className="overflow-x-auto rounded-xl border border-border bg-background">
                 <table className="w-full min-w-[1000px] border-collapse text-left">
                     <thead>
-                        <tr className="border-b border-[#e8ece6] bg-[#f8faf7]">
+                        <tr className="border-b border-border bg-muted">
                             {(Object.keys(columnLabel) as SortKey[]).map((key) => (
                                 <th key={key} className="px-3 py-2.5">
-                                    <button type="button" onClick={() => sort(key)} className="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.09em] text-[#859187]">
+                                    <button type="button" onClick={() => sort(key)} className="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
                                         {columnLabel[key]}
                                         {sortKey === key ? ascending ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" /> : <ArrowDownUp className="h-3 w-3 opacity-35" />}
                                     </button>
@@ -119,33 +119,33 @@ const PagesTableView = ({ pages, spaces, initialStatusFilter = "all", onSelectPa
                             ))}
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#edf0eb]">
+                    <tbody className="divide-y divide-border">
                         {filteredPages.map((page) => (
-                            <tr key={page.id} className="group cursor-pointer transition-colors hover:bg-[#fbfcfa]" onClick={() => onSelectPage(page.id)}>
+                            <tr key={page.id} className="group cursor-pointer transition-colors hover:bg-muted/50" onClick={() => onSelectPage(page.id)}>
                                 <td className="max-w-[260px] px-3 py-3">
                                     <div className="flex items-center gap-2.5">
                                         <CategoryMark category={page.category} label="" />
-                                        <span className="truncate text-[11px] font-semibold text-[#3b4d40] group-hover:text-[#315a3d]">{page.title}</span>
+                                        <span className="truncate text-[11px] font-semibold text-foreground">{page.title}</span>
                                     </div>
                                 </td>
                                 <td className="px-3 py-3"><CategoryMark category={page.category} label={t(`categories.${page.category}`)} chip /></td>
-                                <td className="px-3 py-3 text-[10px] text-[#657268]">{page.responsible ?? "—"}</td>
+                                <td className="px-3 py-3 text-[10px] text-muted-foreground">{page.responsible ?? "—"}</td>
                                 <td className="px-3 py-3">
-                                    <span className={`rounded-full px-2 py-1 text-[9px] font-semibold ${page.status === "published" ? "bg-[#eaf4ed] text-[#356a4c]" : page.status === "review" ? "bg-[#fbf2df] text-[#8b6a24]" : "bg-[#f0f2ef] text-[#707b71]"}`}>
+                                    <span className={`rounded-full px-2 py-1 text-[9px] font-semibold ${page.status === "published" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : page.status === "review" ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : "bg-muted text-muted-foreground"}`}>
                                         {t(`page-status.${page.status}`)}
                                     </span>
                                 </td>
-                                <td className="max-w-[155px] truncate px-3 py-3 text-[10px] text-[#657268]">{page.related?.split(" · ")[1] ?? "—"}</td>
+                                <td className="max-w-[155px] truncate px-3 py-3 text-[10px] text-muted-foreground">{page.related?.split(" · ")[1] ?? "—"}</td>
                                 <td className="max-w-[140px] px-3 py-3">
                                     <div className="flex gap-1">
-                                        {page.tags.map((tag) => <span key={tag} className="rounded-full bg-[#f3f5f2] px-2 py-1 text-[9px] text-[#7d887f]">{tag}</span>)}
+                                        {page.tags.map((tag) => <span key={tag} className="rounded-full bg-muted px-2 py-1 text-[9px] text-muted-foreground">{tag}</span>)}
                                     </div>
                                 </td>
-                                <td className="whitespace-nowrap px-3 py-3 text-[10px] text-[#89948b]">{t(`times.${page.updated}`)}</td>
+                                <td className="whitespace-nowrap px-3 py-3 text-[10px] text-muted-foreground">{t(`times.${page.updated}`)}</td>
                             </tr>
                         ))}
                         {filteredPages.length === 0 && (
-                            <tr><td colSpan={7} className="px-6 py-12 text-center text-[11px] text-[#87938a]">{t("table.no-results")}</td></tr>
+                            <tr><td colSpan={7} className="px-6 py-12 text-center text-[11px] text-muted-foreground">{t("table.no-results")}</td></tr>
                         )}
                     </tbody>
                 </table>

@@ -38,10 +38,10 @@ const NewPageSplitButton = ({ onCreate }: NewPageSplitButtonProps) => {
                         <ChevronDown className="h-3.5 w-3.5" />
                     </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 rounded-xl border-[#e2e8e0] p-1.5">
+                <DropdownMenuContent align="end" className="w-56 rounded-xl border-border p-1.5">
                     {templates.map(({ id, icon: Icon }) => (
-                        <DropdownMenuItem key={id} onSelect={() => onCreate(id)} className="gap-2.5 rounded-lg py-2 text-[11px] text-[#4c5d50] focus:bg-[#f1f5ef]">
-                            <Icon className="h-3.5 w-3.5 text-[#6b826e]" />
+                        <DropdownMenuItem key={id} onSelect={() => onCreate(id)} className="gap-2.5 rounded-lg py-2 text-[11px] focus:bg-accent focus:text-accent-foreground">
+                            <Icon className="h-3.5 w-3.5 text-muted-foreground" />
                             {t(`templates.options.${id}.title`)}
                         </DropdownMenuItem>
                     ))}

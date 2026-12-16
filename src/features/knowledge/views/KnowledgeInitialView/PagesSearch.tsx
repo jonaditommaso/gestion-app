@@ -83,7 +83,7 @@ const PagesSearch = ({
     return (
         <div className="relative w-full">
             <label className="relative block">
-                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#839187]" />
+                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                     ref={inputRef}
                     value={query}
@@ -96,12 +96,12 @@ const PagesSearch = ({
                     aria-activedescendant={searchTerm && results[activeIndex] ? `${listId}-${results[activeIndex].id}` : undefined}
                     role="combobox"
                     autoFocus={autoFocus}
-                    className="h-12 rounded-xl bg-muted pl-10 text-[12px] shadow-[0_7px_24px_rgba(27,54,39,0.07)] placeholder:text-[#9aa49c] focus-visible:border-[#9fb89f] focus-visible:ring-2 focus-visible:ring-[#dbe8d8]"
+                    className="h-12 rounded-xl bg-muted pl-10 text-[12px] shadow-[0_7px_24px_rgba(27,54,39,0.07)] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
                 />
             </label>
 
             {searchTerm && (
-                <div id={listId} role="listbox" className="absolute inset-x-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-xl border border-[#dde5db] bg-white p-1.5 shadow-[0_16px_45px_rgba(27,54,39,0.14)]">
+                <div id={listId} role="listbox" className="absolute inset-x-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_16px_45px_rgba(27,54,39,0.14)]">
                     {results.length > 0 ? results.map((page, index) => (
                         <button
                             key={page.id}
@@ -112,14 +112,14 @@ const PagesSearch = ({
                             onMouseEnter={() => setActiveIndex(index)}
                             onMouseDown={(event) => event.preventDefault()}
                             onClick={() => onSelectPage(page.id)}
-                            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${index === activeIndex ? "bg-[#eef4ec]" : "hover:bg-[#f6f8f5]"}`}
+                            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${index === activeIndex ? "bg-accent text-accent-foreground" : "hover:bg-accent hover:text-accent-foreground"}`}
                         >
-                            <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-[#35473a]">{page.title}</span>
+                            <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-foreground">{page.title}</span>
                             <CategoryMark category={page.category} label={t(`categories.${page.category}`)} chip />
-                            <span className="shrink-0 text-[9px] text-[#929c93]">{t(`times.${page.updated}`)}</span>
+                            <span className="shrink-0 text-[9px] text-muted-foreground">{t(`times.${page.updated}`)}</span>
                         </button>
                     )) : (
-                        <p className="px-3 py-4 text-center text-[10px] text-[#89948b]">{t("empty-title")}</p>
+                        <p className="px-3 py-4 text-center text-[10px] text-muted-foreground">{t("empty-title")}</p>
                     )}
                 </div>
             )}

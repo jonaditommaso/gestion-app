@@ -309,7 +309,7 @@ const Editor = ({ page, onBlocksChange }: EditorProps) => {
     return (
         <>
             <BubbleMenu editor={editor} tippyOptions={{ duration: 100 }} shouldShow={({ state }) => !state.selection.empty}>
-                <div className="flex items-center gap-0.5 rounded-xl border border-[#dce5da] bg-white p-1 shadow-[0_10px_28px_rgba(27,54,39,0.14)]">
+                <div className="flex items-center gap-0.5 rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-[0_10px_28px_rgba(27,54,39,0.14)]">
                     <ToolbarButton active={editor.isActive("bold")} label={t("editor.toolbar.bold")} onClick={() => editor.chain().focus().toggleBold().run()}><Bold className="h-3.5 w-3.5" /></ToolbarButton>
                     <ToolbarButton active={editor.isActive("italic")} label={t("editor.toolbar.italic")} onClick={() => editor.chain().focus().toggleItalic().run()}><Italic className="h-3.5 w-3.5" /></ToolbarButton>
                     <ToolbarButton active={editor.isActive("code")} label={t("editor.toolbar.code")} onClick={() => editor.chain().focus().toggleCode().run()}><Code2 className="h-3.5 w-3.5" /></ToolbarButton>
@@ -317,7 +317,7 @@ const Editor = ({ page, onBlocksChange }: EditorProps) => {
                         const href = window.prompt(t("editor.link-url"));
                         if (href) editor.chain().focus().toggleLink({ href }).run();
                     }}><Link2 className="h-3.5 w-3.5" /></ToolbarButton>
-                    <button type="button" onClick={insertTaskFromSelection} className="ml-1 flex h-7 items-center gap-1.5 rounded-lg px-2 text-[9px] font-semibold text-[#4e6953] hover:bg-[#edf4eb]">
+                    <button type="button" onClick={insertTaskFromSelection} className="ml-1 flex h-7 items-center gap-1.5 rounded-lg px-2 text-[9px] font-semibold text-foreground hover:bg-accent">
                         <ListTodo className="h-3.5 w-3.5" />
                         {t("editor.convert-task")}
                     </button>
@@ -325,21 +325,20 @@ const Editor = ({ page, onBlocksChange }: EditorProps) => {
             </BubbleMenu>
             <EditorContent editor={editor} />
             <style jsx global>{`
-                .knowledge-editor-content { min-height: 260px; outline: none; color: #34443a; font-size: 16px; line-height: 1.7; }
+                .knowledge-editor-content { min-height: 260px; outline: none; color: hsl(var(--foreground)); font-size: 16px; line-height: 1.7; }
                 .knowledge-editor-content p { margin: 0 0 0.9em; }
                 .knowledge-editor-content h2 { margin: 1.45em 0 0.55em; font-size: 24px; line-height: 1.35; font-weight: 650; letter-spacing: -0.025em; }
                 .knowledge-editor-content h3 { margin: 1.25em 0 0.45em; font-size: 18px; line-height: 1.4; font-weight: 650; }
                 .knowledge-editor-content ul, .knowledge-editor-content ol { padding-left: 1.35em; margin: 0.65em 0 1em; }
-                .knowledge-editor-content blockquote { border-left: 3px solid #bdd0b9; padding-left: 1em; color: #68766b; font-style: italic; }
+                .knowledge-editor-content blockquote { border-left: 3px solid hsl(var(--border)); padding-left: 1em; color: hsl(var(--muted-foreground)); font-style: italic; }
                 .knowledge-editor-content pre { border-radius: 12px; background: #1d3025; color: #e7f1e5; padding: 1em; overflow-x: auto; }
                 .knowledge-editor-content table { width: 100%; border-collapse: collapse; margin: 1em 0; }
-                .knowledge-editor-content th, .knowledge-editor-content td { border: 1px solid #dfe6dc; padding: 0.55em 0.7em; }
+                .knowledge-editor-content th, .knowledge-editor-content td { border: 1px solid hsl(var(--border)); padding: 0.55em 0.7em; }
                 .knowledge-editor-content img { max-width: 100%; border-radius: 12px; }
-                .knowledge-editor-content [data-type='mention'] { border-radius: 999px; background: #eaf1e8; padding: 0.12em 0.45em; color: #496452; font-weight: 600; }
-                .knowledge-editor-content .knowledge-mock-block { margin: 1em 0; border: 1px solid #dce5da; border-radius: 12px; background: #f8faf7; padding: 0.85em 1em; color: #526258; }
-                .knowledge-editor-content .knowledge-mock-kanban { background: #f3f6f9; border-color: #dce3ea; }
-                .knowledge-editor-content .knowledge-mock-callout[data-tone='warning'] { background: #fff8e8; border-color: #ead8a9; color: #7a6226; }
-                .knowledge-editor-content .knowledge-mock-callout[data-tone='success'] { background: #eff8ef; border-color: #bad7b9; color: #3f6948; }
+                .knowledge-editor-content [data-type='mention'] { border-radius: 999px; background: hsl(var(--muted)); padding: 0.12em 0.45em; color: hsl(var(--foreground)); font-weight: 600; }
+                .knowledge-editor-content .knowledge-mock-block { margin: 1em 0; border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--muted)); padding: 0.85em 1em; color: hsl(var(--foreground)); }
+                .knowledge-editor-content .knowledge-mock-kanban { background: hsl(var(--secondary)); border-color: hsl(var(--border)); }
+                .knowledge-editor-content .knowledge-mock-callout[data-tone='warning'], .knowledge-editor-content .knowledge-mock-callout[data-tone='success'] { background: hsl(var(--muted)); border-color: hsl(var(--border)); color: hsl(var(--foreground)); }
             `}</style>
         </>
     );
@@ -353,7 +352,7 @@ type ToolbarButtonProps = {
 };
 
 const ToolbarButton = ({ active, label, onClick, children }: ToolbarButtonProps) => (
-    <button type="button" aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={onClick} className={`flex h-7 w-7 items-center justify-center rounded-lg ${active ? "bg-[#dce9da] text-[#31553b]" : "text-[#6d7b70] hover:bg-[#edf4eb]"}`}>
+    <button type="button" aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={onClick} className={`flex h-7 w-7 items-center justify-center rounded-lg ${active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"}`}>
         {children}
     </button>
 );

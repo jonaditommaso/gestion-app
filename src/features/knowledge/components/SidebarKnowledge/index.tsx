@@ -100,14 +100,14 @@ const SidebarKnowledge = ({
                             <button type="button" onClick={() => {
                                 onGoHome();
                                 onClose();
-                            }} className={`flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[10px] font-medium transition-colors ${homeActive ? "bg-[#eaf1e8] text-[#234630]" : "text-[#657268] hover:bg-[#f1f4ef]"}`}>
+                            }} className={`flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[10px] font-medium transition-colors ${homeActive ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"}`}>
                                 <Home className="h-3.5 w-3.5" />
                                 {t("home-label")}
                             </button>
                             <button type="button" onClick={() => {
                                 onGoToTable();
                                 onClose();
-                            }} className={`flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[10px] font-medium transition-colors ${tableActive ? "bg-[#eaf1e8] text-[#234630]" : "text-[#657268] hover:bg-[#f1f4ef]"}`}>
+                            }} className={`flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[10px] font-medium transition-colors ${tableActive ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"}`}>
                                 <LayoutList className="h-3.5 w-3.5" />
                                 {t("all-pages")}
                             </button>

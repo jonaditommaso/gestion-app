@@ -42,9 +42,9 @@ const PageTree = ({ pages, pinnedPageIds, activePageId, searchQuery, onSelectPag
             {pinnedPages.length > 0 && (
                 <section>
                     <button type="button" onClick={() => setPinnedExpanded((current) => !current)} className="mb-1.5 flex h-6 w-full items-center gap-2 px-2 text-left">
-                        <ChevronDown className={`h-3 w-3 text-[#89958b] transition-transform ${pinnedExpanded ? "" : "-rotate-90"}`} />
-                        <Pin className="h-3 w-3 text-[#87977f]" />
-                        <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#929c93]">{t("pinned")}</span>
+                        <ChevronDown className={`h-3 w-3 text-muted-foreground transition-transform ${pinnedExpanded ? "" : "-rotate-90"}`} />
+                        <Pin className="h-3 w-3 text-muted-foreground" />
+                        <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{t("pinned")}</span>
                     </button>
                     {pinnedExpanded && (
                         <div className="space-y-0.5">
@@ -87,7 +87,7 @@ const PageTree = ({ pages, pinnedPageIds, activePageId, searchQuery, onSelectPag
                         />
                     ))}
                     {searchQuery.trim() && filteredPages.length === 0 && (
-                        <p className="px-2 py-4 text-[10px] text-[#8b968d]">{t("empty-title")}</p>
+                        <p className="px-2 py-4 text-[10px] text-muted-foreground">{t("empty-title")}</p>
                     )}
                 </div>
             </section>
