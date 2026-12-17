@@ -12,6 +12,7 @@ import {
     templatePreviewTemplateIds,
 } from "../../components/TemplatePreviewData";
 import { DocumentIcon, templateDocumentTypes } from "../../documentVisuals";
+import { getFavoritesExcludingRecent } from "../../knowledgeListUtils";
 
 type HomeViewProps = {
     pages: KnowledgePage[];
@@ -102,7 +103,7 @@ const KnowledgeInitialView = ({
     }, []);
 
     const recentPages = pages.slice(0, maxItems);
-    const favoritePages = pages.filter((page) => page.favorite).slice(0, maxItems);
+    const favoritePages = getFavoritesExcludingRecent(pages, recentPages, maxItems);
     const reviewCount = pages.filter((page) => page.needsReview).length;
 
     return (
@@ -193,6 +194,7 @@ const KnowledgeInitialView = ({
                             pages={recentPages}
                             onSelectPage={onSelectPage}
                             onToggleFavorite={onToggleFavorite}
+                            showFavoriteIndicator
                         />
 
                         <PageListSection

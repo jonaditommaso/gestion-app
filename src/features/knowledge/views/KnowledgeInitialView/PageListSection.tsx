@@ -10,9 +10,10 @@ type PageListSectionProps = {
     onSelectPage: (pageId: string) => void;
     onToggleFavorite: (pageId: string) => void;
     emptyMessage?: string;
+    showFavoriteIndicator?: boolean;
 };
 
-const PageListSection = ({ title, pages, onSelectPage, onToggleFavorite, emptyMessage }: PageListSectionProps) => {
+const PageListSection = ({ title, pages, onSelectPage, onToggleFavorite, emptyMessage, showFavoriteIndicator = false }: PageListSectionProps) => {
     const t = useTranslations("landing.docs.knowledge");
 
     return (
@@ -31,7 +32,7 @@ const PageListSection = ({ title, pages, onSelectPage, onToggleFavorite, emptyMe
                                 type="button"
                                 aria-label={page.favorite ? t("page-actions.unpin") : t("page-actions.pin")}
                                 onClick={() => onToggleFavorite(page.id)}
-                                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity hover:bg-muted focus:opacity-100 group-hover:opacity-100 ${page.favorite ? "text-emerald-700 dark:text-emerald-300" : "text-muted-foreground"}`}
+                                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-opacity hover:bg-muted focus:opacity-100 group-hover:opacity-100 ${showFavoriteIndicator && page.favorite ? "opacity-100" : "opacity-0"} ${page.favorite ? "text-emerald-700 dark:text-emerald-300" : "text-muted-foreground"}`}
                             >
                                 <Star className={`h-3 w-3 ${page.favorite ? "fill-current" : ""}`} />
                             </button>
