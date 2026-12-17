@@ -50,6 +50,7 @@ const PagesSearch = ({
     useEffect(() => {
         if (!enableSlashShortcut) return;
         const handleShortcut = (event: KeyboardEvent) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             const target = event.target;
             if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
             if (event.key === "/") {
@@ -98,6 +99,9 @@ const PagesSearch = ({
                     autoFocus={autoFocus}
                     className="h-12 rounded-xl bg-muted pl-10 text-[12px] shadow-[0_7px_24px_rgba(27,54,39,0.07)] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
                 />
+                <kbd className="pointer-events-none absolute right-3.5 top-1/2 flex h-6 min-w-6 -translate-y-1/2 items-center justify-center rounded-md border border-border bg-background px-1.5 text-[10px] font-semibold text-muted-foreground shadow-sm">
+                    /
+                </kbd>
             </label>
 
             {searchTerm && (

@@ -103,6 +103,23 @@ const KnowledgeInitialView = ({
         };
     }, []);
 
+    useEffect(() => {
+        const handleShortcut = (event: KeyboardEvent) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const target = event.target;
+            if (target instanceof HTMLElement && (
+                target.isContentEditable
+                || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+            )) return;
+            if (event.key.toLocaleLowerCase() === "b") {
+                event.preventDefault();
+                onCreateTemplate("blank");
+            }
+        };
+        window.addEventListener("keydown", handleShortcut);
+        return () => window.removeEventListener("keydown", handleShortcut);
+    }, [onCreateTemplate]);
+
     const recentPages = pages.slice(0, maxItems);
     const favoritePages = getFavoritesExcludingRecent(pages, recentPages, maxItems);
     const reviewCount = pages.filter((page) => page.needsReview).length;
@@ -175,6 +192,11 @@ const KnowledgeInitialView = ({
                                         <span className="min-w-0 flex-1">
                                             <span className="block text-[10px] font-medium text-foreground">{t(`templates.options.${id}.title`)}</span>
                                         </span>
+                                        {id === "blank" && (
+                                            <kbd className="ml-auto flex h-5 min-w-5 items-center justify-center rounded border border-border bg-background px-1 text-[9px] font-semibold text-muted-foreground shadow-sm">
+                                                B
+                                            </kbd>
+                                        )}
                                     </button>
                                     );
                                 })}
