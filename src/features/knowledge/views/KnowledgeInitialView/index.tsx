@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { KnowledgePage, KnowledgeTemplate } from "../../mocks/knowledgeData";
 // import CategoryMark from "../../components/CategoryMark";
@@ -207,8 +208,13 @@ const KnowledgeInitialView = ({
                     </div>
 
                     {reviewCount > 0 && (
-                        <button type="button" onClick={onGoToReview} className="mx-auto mt-4 flex items-center gap-1 text-[9px] font-medium text-muted-foreground hover:text-foreground">
-                            {t("home.review-line", { count: reviewCount })}
+                        <button
+                            type="button"
+                            onClick={onGoToReview}
+                            className="mx-auto mt-4 flex h-8 items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 text-[11px] font-semibold text-amber-800 transition-colors hover:border-amber-300 hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:border-amber-700 dark:hover:bg-amber-950"
+                        >
+                            <CircleAlert className="h-3.5 w-3.5" />
+                            {t("review-chip", { count: reviewCount })}
                         </button>
                     )}
                 </div>

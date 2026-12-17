@@ -720,6 +720,7 @@
             },
             "knowledge": {
                 "brand": "GestioPedia",
+                "review-chip": "{count, plural, one {# pagina da rivedere} other {# pagine da rivedere}}",
                 "template-preview": {
                     "enter": "Invio per usare",
                     "navigate": "↑↓ per esplorare"
