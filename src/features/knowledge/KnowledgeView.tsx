@@ -25,6 +25,7 @@ import {
     type DraftPersistenceState,
     type KnowledgeDraft,
 } from "./draft-state";
+import { templateDocumentTypes } from "./documentVisuals";
 import {
     initialKnowledgePages,
     initialKnowledgeSpaces,
@@ -70,6 +71,7 @@ const parsePageContent = (content: string): EditorBlock[] => {
 const toKnowledgePage = (document: KnowledgePageDocument, author: string): KnowledgePage => ({
     id: document.$id,
     isPersisted: true,
+    documentType: "blank",
     title: document.title,
     category: "guides",
     updated: "today",
@@ -440,6 +442,7 @@ const KnowledgeView = () => {
         };
         const page: KnowledgePage = {
             id: `page-${Date.now()}`,
+            documentType: templateDocumentTypes[template],
             title: t(`templates.pageTitles.${template}`),
             category: categoryByTemplate[template],
             updated: "today",

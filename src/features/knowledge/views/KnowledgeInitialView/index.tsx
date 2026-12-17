@@ -9,10 +9,9 @@ import { SectionHeading } from "./SectionHeading";
 import PageListSection from "./PageListSection";
 import TemplatePagePreview from "../../components/TemplatePagePreview";
 import {
-    templatePreviewConfigs,
     templatePreviewTemplateIds,
 } from "../../components/TemplatePreviewData";
-import type { TemplateAccent } from "../../components/TemplatePreviewData";
+import { DocumentIcon, templateDocumentTypes } from "../../documentVisuals";
 
 type HomeViewProps = {
     pages: KnowledgePage[];
@@ -137,22 +136,6 @@ const KnowledgeInitialView = ({
                                 className="space-y-0.5"
                             >
                                 {templatePreviewTemplateIds.map((id, index) => {
-                                    const Icon = templatePreviewConfigs[id].icon;
-                                    const accent = templatePreviewConfigs[id].accent;
-                                    const rowAccentClasses: Record<TemplateAccent, string> = {
-                                        slate: "hover:bg-slate-100/70 dark:hover:bg-slate-800/50",
-                                        violet: "hover:bg-violet-50 dark:hover:bg-violet-950/35",
-                                        emerald: "hover:bg-emerald-50 dark:hover:bg-emerald-950/35",
-                                        amber: "hover:bg-amber-50 dark:hover:bg-amber-950/35",
-                                        sky: "hover:bg-sky-50 dark:hover:bg-sky-950/35",
-                                    };
-                                    const iconAccentClasses: Record<TemplateAccent, string> = {
-                                        slate: "text-slate-600 dark:text-slate-300",
-                                        violet: "text-violet-600 dark:text-violet-300",
-                                        emerald: "text-emerald-600 dark:text-emerald-300",
-                                        amber: "text-amber-600 dark:text-amber-300",
-                                        sky: "text-sky-600 dark:text-sky-300",
-                                    };
                                     return (
                                     <button
                                         key={id}
@@ -184,9 +167,9 @@ const KnowledgeInitialView = ({
                                                 closePreview(false);
                                             }
                                         }}
-                                        className={`group flex w-full items-start gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors ${rowAccentClasses[accent]}`}
+                                        className={`group flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-muted/70`}
                                     >
-                                        <Icon className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${iconAccentClasses[accent]}`} />
+                                        <DocumentIcon documentType={templateDocumentTypes[id]} />
                                         <span className="min-w-0 flex-1">
                                             <span className="block text-[10px] font-medium text-foreground">{t(`templates.options.${id}.title`)}</span>
                                         </span>

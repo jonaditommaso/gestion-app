@@ -2,7 +2,7 @@ import { Star } from "lucide-react";
 import { KnowledgePage } from "../../mocks/knowledgeData";
 import { SectionHeading } from "./SectionHeading";
 import { useTranslations } from "next-intl";
-import CategoryMark from "../../components/CategoryMark";
+import { DocumentIcon, getDocumentType } from "../../documentVisuals";
 
 type PageListSectionProps = {
     title: string;
@@ -23,7 +23,7 @@ const PageListSection = ({ title, pages, onSelectPage, onToggleFavorite, emptyMe
                     {pages.map((page) => (
                         <div key={page.id} className="group flex h-9 min-w-0 items-center gap-2 rounded-lg px-2 transition-colors hover:bg-muted">
                             <button type="button" onClick={() => onSelectPage(page.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-                                <CategoryMark category={page.category} label="" chip />
+                                <DocumentIcon documentType={getDocumentType(page)} />
                                 <span className="min-w-0 flex-1 truncate text-[10px] font-medium text-foreground">{page.title}</span>
                             </button>
                             <span className="shrink-0 text-[8px] text-muted-foreground">{t(`times.${page.updated}`)}</span>

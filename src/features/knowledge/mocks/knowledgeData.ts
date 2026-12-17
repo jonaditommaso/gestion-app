@@ -68,6 +68,7 @@ export type EditorBlock = {
 export type KnowledgePage = {
     id: string;
     isPersisted?: boolean;
+    documentType?: import("../documentVisuals").KnowledgeDocumentType;
     title: string;
     category: KnowledgeCategory;
     updated: string;
@@ -138,6 +139,7 @@ export const mockResponsiblePeople = ["Lucía Fernández", "Mateo Rossi", "Valen
 export const initialKnowledgePages: KnowledgePage[] = [
     {
         id: "getting-started",
+        documentType: "guide",
         title: "Cómo arrancar un proyecto",
         category: "guides",
         updated: "two-hours",
@@ -176,6 +178,7 @@ export const initialKnowledgePages: KnowledgePage[] = [
     },
     {
         id: "sales-playbook",
+        documentType: "playbook",
         title: "Del primer hola a la firma",
         category: "process",
         updated: "yesterday",
@@ -204,6 +207,7 @@ export const initialKnowledgePages: KnowledgePage[] = [
     },
     {
         id: "team-handbook",
+        documentType: "team",
         title: "Cómo trabajamos en equipo",
         category: "people",
         updated: "three-days",
@@ -231,6 +235,7 @@ export const initialKnowledgePages: KnowledgePage[] = [
     },
     {
         id: "meeting-notes",
+        documentType: "meeting",
         title: "Notas de reunión",
         category: "templates",
         updated: "last-week",

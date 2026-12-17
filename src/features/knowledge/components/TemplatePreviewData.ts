@@ -1,5 +1,6 @@
-import { BookOpen, FileText, ListChecks, PanelsTopLeft, Users, type LucideIcon } from "lucide-react";
+import { type LucideIcon } from "lucide-react";
 import type { KnowledgeTemplate } from "../mocks/knowledgeData";
+import { documentVisuals } from "../documentVisuals";
 
 export type TemplatePreviewSection =
     | { type: "title"; width: "full" | "wide" | "medium" }
@@ -27,7 +28,7 @@ export const templatePreviewTemplateIds: KnowledgeTemplate[] = [
 
 export const templatePreviewConfigs: Record<KnowledgeTemplate, TemplatePreviewConfig> = {
     blank: {
-        icon: FileText,
+        icon: documentVisuals.blank.icon,
         accent: "slate",
         sections: [
             { type: "title", width: "wide" },
@@ -35,7 +36,7 @@ export const templatePreviewConfigs: Record<KnowledgeTemplate, TemplatePreviewCo
         ],
     },
     meeting: {
-        icon: Users,
+        icon: documentVisuals.meeting.icon,
         accent: "violet",
         sections: [
             { type: "fields", fields: ["Fecha", "Asistentes"] },
@@ -48,7 +49,7 @@ export const templatePreviewConfigs: Record<KnowledgeTemplate, TemplatePreviewCo
         ],
     },
     guide: {
-        icon: BookOpen,
+        icon: documentVisuals.guide.icon,
         accent: "emerald",
         sections: [
             { type: "heading", width: "wide" },
@@ -58,7 +59,7 @@ export const templatePreviewConfigs: Record<KnowledgeTemplate, TemplatePreviewCo
         ],
     },
     playbook: {
-        icon: ListChecks,
+        icon: documentVisuals.playbook.icon,
         accent: "amber",
         sections: [
             { type: "lines", lines: 2 },
@@ -69,7 +70,7 @@ export const templatePreviewConfigs: Record<KnowledgeTemplate, TemplatePreviewCo
         ],
     },
     project: {
-        icon: PanelsTopLeft,
+        icon: documentVisuals.project.icon,
         accent: "sky",
         sections: [
             { type: "lines", lines: 2 },
