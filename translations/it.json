@@ -720,6 +720,10 @@
             },
             "knowledge": {
                 "brand": "GestioPedia",
+                "template-preview": {
+                    "enter": "Invio per usare",
+                    "navigate": "↑↓ per esplorare"
+                },
                 "api": {
                     "create-error": "Impossibile creare la pagina",
                     "update-error": "Impossibile salvare le modifiche",
