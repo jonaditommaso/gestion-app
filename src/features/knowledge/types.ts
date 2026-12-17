@@ -1,0 +1,21 @@
+import type { Models } from "node-appwrite";
+
+export type KnowledgePageStatus = "DRAFT" | "PUBLISHED" | "REVIEW";
+
+export interface KnowledgePageDocument extends Models.Document {
+    teamId: string;
+    parentId: string | null;
+    position: number;
+    categoryId: string | null;
+    title: string;
+    content: string;
+    status: KnowledgePageStatus;
+    isArchived: boolean;
+    archivedAt: string | null;
+    isTemplate: boolean;
+    tasksIds: string[];
+    dealsIds: string[];
+    createdBy: string;
+    isFeatured: boolean;
+    lastEditedBy: string;
+}

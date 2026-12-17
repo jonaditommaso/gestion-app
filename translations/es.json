@@ -720,6 +720,14 @@
             },
             "knowledge": {
                 "brand": "GestioPedia",
+                "api": {
+                    "create-error": "No se pudo crear la página",
+                    "update-error": "No se pudieron guardar los cambios",
+                    "archived": "Página archivada",
+                    "archive-error": "No se pudo archivar la página",
+                    "deleted": "Página eliminada",
+                    "delete-error": "No se pudo eliminar la página"
+                },
                 "details-title": "Detalles",
                 "close-sidebar": "Cerrar biblioteca",
                 "open-sidebar": "Abrir biblioteca",

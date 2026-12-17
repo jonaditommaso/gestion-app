@@ -11,6 +11,20 @@ import KnowledgeInitialView from "./views/KnowledgeInitialView";
 import DetailsPanel from "./components/DetailsPanel";
 // import KnowledgeSearch from "./views/KnowledgeInitialView/PagesSearch";
 import PagesTableView from "./views/PagesTableView";
+import { useAppContext } from "@/context/AppContext";
+import { useArchivePage } from "./api/use-archive-page";
+import { useCreatePage } from "./api/use-create-page";
+import { useDeletePage } from "./api/use-delete-page";
+import { useGetPages } from "./api/use-get-pages";
+import { useUpdatePage } from "./api/use-update-page";
+import type { KnowledgePageDocument, KnowledgePageStatus } from "./types";
+import {
+    claimDraftPersistence,
+    createKnowledgeDraft,
+    hasRealDraftEdit,
+    type DraftPersistenceState,
+    type KnowledgeDraft,
+} from "./draft-state";
 import {
     initialKnowledgePages,
     initialKnowledgeSpaces,
@@ -26,9 +40,63 @@ import {
 } from "./mocks/knowledgeData";
 
 type ViewMode = "home" | "table" | "page";
+type PageUpdatePayload = {
+    title?: string;
+    content?: string;
+    status?: KnowledgePageStatus;
+    isFeatured?: boolean;
+};
+
+const isEditorBlock = (value: unknown): value is EditorBlock => (
+    typeof value === "object"
+    && value !== null
+    && "id" in value
+    && typeof value.id === "string"
+    && "type" in value
+    && typeof value.type === "string"
+);
+
+const parsePageContent = (content: string): EditorBlock[] => {
+    try {
+        const parsed: unknown = JSON.parse(content);
+        if (Array.isArray(parsed) && parsed.every(isEditorBlock)) return parsed;
+    } catch {
+        return [{ id: "page-content", type: "paragraph", text: content }];
+    }
+
+    return [{ id: "page-content", type: "paragraph", text: content }];
+};
+
+const toKnowledgePage = (document: KnowledgePageDocument, author: string): KnowledgePage => ({
+    id: document.$id,
+    isPersisted: true,
+    title: document.title,
+    category: "guides",
+    updated: "today",
+    author,
+    status: document.status === "PUBLISHED" ? "published" : document.status === "REVIEW" ? "review" : "draft",
+    tags: [],
+    spaceId: "general",
+    parentId: document.parentId ?? undefined,
+    favorite: document.isFeatured,
+    needsReview: document.status === "REVIEW",
+    blocks: parsePageContent(document.content),
+    linkedTaskIds: document.tasksIds ?? [],
+    backlinks: [],
+    comments: [],
+    versions: [],
+    followed: false,
+    archived: document.isArchived,
+});
 
 const KnowledgeView = () => {
     const t = useTranslations("landing.docs.knowledge");
+    const { isDemo, isLoadingTeamContext } = useAppContext();
+    const pagesQuery = useGetPages();
+    const createPageMutation = useCreatePage();
+    const updatePageMutation = useUpdatePage();
+    const archivePageMutation = useArchivePage();
+    const deletePageMutation = useDeletePage();
     const [pages, setPages] = useState<KnowledgePage[]>(() => initialKnowledgePages.map((page) => ({
         ...page,
         blocks: [...page.blocks],
@@ -51,8 +119,15 @@ const KnowledgeView = () => {
     // const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [tableStatusFilter, setTableStatusFilter] = useState<KnowledgeStatus | "all">("all");
     const pageUrlInitialized = useRef(false);
+    const saveTimeouts = useRef(new Map<string, number>());
+    const pendingPageUpdates = useRef(new Map<string, PageUpdatePayload>());
+    const draftRef = useRef<KnowledgeDraft | null>(null);
+    const draftPersistenceStateRef = useRef<DraftPersistenceState>("idle");
+    const [draft, setDraft] = useState<KnowledgeDraft | null>(null);
 
-    const selectedPage = pages.find((page) => page.id === selectedPageId) ?? null;
+    const selectedPage = (draft?.page.id === selectedPageId ? draft.page : null)
+        ?? pages.find((page) => page.id === selectedPageId)
+        ?? null;
     const activeSpacePages = pages.filter((page) => page.spaceId === activeSpaceId && !page.archived);
     const linkedTasks = selectedPage ? tasks.filter((task) => selectedPage.linkedTaskIds.includes(task.id)) : [];
     const availableTasks = selectedPage ? tasks.filter((task) => !selectedPage.linkedTaskIds.includes(task.id)) : [];
@@ -72,16 +147,31 @@ const KnowledgeView = () => {
         : 0;
 
     useEffect(() => {
+        if (!pagesQuery.data) return;
+        const serverPages = pagesQuery.data.documents.map((document) => toKnowledgePage(document, t("you")));
+        const serverPageIds = new Set(serverPages.map((page) => page.id));
+        setPages((current) => [
+            ...current.filter((page) => !page.isPersisted || serverPageIds.has(page.id)),
+            ...serverPages.filter((page) => !current.some((existing) => existing.id === page.id)),
+        ]);
+    }, [pagesQuery.data, t]);
+
+    useEffect(() => {
         const timeout = window.setTimeout(() => setIsLoading(false), 350);
         return () => window.clearTimeout(timeout);
     }, []);
 
     useEffect(() => {
-        if (pageUrlInitialized.current) return;
+        if (pageUrlInitialized.current || (!isDemo && isLoadingTeamContext) || pagesQuery.isLoading) return;
         pageUrlInitialized.current = true;
         const pageId = new URLSearchParams(window.location.search).get("page");
-        const page = pages.find((candidate) => candidate.id === pageId);
+        const pageDocument = pagesQuery.data?.documents.find((candidate) => candidate.$id === pageId);
+        const page = pages.find((candidate) => candidate.id === pageId)
+            ?? (pageDocument ? toKnowledgePage(pageDocument, t("you")) : undefined);
         if (page) {
+            if (!pages.some((candidate) => candidate.id === page.id)) {
+                setPages((current) => [...current, page]);
+            }
             setSelectedPageId(page.id);
             setActiveSpaceId(page.spaceId);
             setViewMode("page");
@@ -90,7 +180,7 @@ const KnowledgeView = () => {
             setSelectedPageId(null);
             setViewMode("table");
         }
-    }, [pages]);
+    }, [isDemo, isLoadingTeamContext, pages, pagesQuery.data, pagesQuery.isLoading, t]);
 
     useEffect(() => {
         let homeShortcutArmed = false;
@@ -123,24 +213,174 @@ const KnowledgeView = () => {
         };
     }, []);
 
-    const updatePage = (pageId: string, updates: Partial<KnowledgePage>) => {
-        setPages((current) => current.map((page) => page.id === pageId ? { ...page, ...updates, updated: "today" } : page));
+    useEffect(() => {
+        const handlePopState = () => {
+            if (!draftRef.current) return;
+            const pageId = new URLSearchParams(window.location.search).get("page");
+            if (pageId !== draftRef.current.page.id) {
+                draftRef.current = null;
+                setDraft(null);
+                draftPersistenceStateRef.current = "idle";
+                setSelectedPageId(null);
+                setViewMode("home");
+                setIsContextOpen(false);
+            }
+        };
+        window.addEventListener("popstate", handlePopState);
+        return () => window.removeEventListener("popstate", handlePopState);
+    }, []);
+
+    const schedulePageSave = (pageId: string, json: PageUpdatePayload) => {
+        const existingTimeout = saveTimeouts.current.get(pageId);
+        if (existingTimeout !== undefined) window.clearTimeout(existingTimeout);
+        pendingPageUpdates.current.set(pageId, {
+            ...pendingPageUpdates.current.get(pageId),
+            ...json,
+        });
+
+        const timeout = window.setTimeout(() => {
+            saveTimeouts.current.delete(pageId);
+            const updates = pendingPageUpdates.current.get(pageId);
+            pendingPageUpdates.current.delete(pageId);
+            if (updates) updatePageMutation.mutate({ param: { pageId }, json: updates });
+        }, 500);
+        saveTimeouts.current.set(pageId, timeout);
     };
 
-    const openPage = (pageId: string) => {
-        const page = pages.find((candidate) => candidate.id === pageId);
-        if (!page) return;
-        setSelectedPageId(pageId);
+    const persistDraft = (page: KnowledgePage) => {
+        const currentDraft = draftRef.current;
+        if (!currentDraft || currentDraft.page.id !== page.id) return;
+
+        const nextState = claimDraftPersistence(draftPersistenceStateRef.current);
+        if (!nextState) return;
+        draftPersistenceStateRef.current = nextState;
+
+        const persistedParent = page.parentId
+            && pages.find((candidate) => candidate.id === page.parentId)?.isPersisted
+            ? page.parentId
+            : undefined;
+
+        if (isDemo) {
+            const localPage = { ...page, isPersisted: true };
+            draftRef.current = null;
+            setDraft(null);
+            draftPersistenceStateRef.current = "persisted";
+            setPages((current) => [...current, localPage]);
+            setSelectedPageId(localPage.id);
+            draftPersistenceStateRef.current = "idle";
+            return;
+        }
+
+        void createPageMutation.mutateAsync({
+            json: {
+                pageId: page.id,
+                title: page.title,
+                content: JSON.stringify(page.blocks),
+                status: "DRAFT",
+                parentId: persistedParent,
+            },
+        }).then(({ data }) => {
+            const latestDraft = draftRef.current;
+            const latestPage = latestDraft?.page.id === page.id ? latestDraft.page : page;
+            const serverPage = {
+                ...toKnowledgePage(data, t("you")),
+                ...latestPage,
+                id: data.$id,
+                isPersisted: true,
+                parentId: data.parentId ?? undefined,
+            };
+
+            draftRef.current = null;
+            setDraft(null);
+            setPages((current) => {
+                if (current.some((candidate) => candidate.id === serverPage.id)) return current;
+                return [...current, serverPage];
+            });
+            setSelectedPageId(serverPage.id);
+            draftPersistenceStateRef.current = "idle";
+
+            const pendingUpdates = pendingPageUpdates.current.get(page.id);
+            pendingPageUpdates.current.delete(page.id);
+            if (pendingUpdates) {
+                updatePageMutation.mutate({
+                    param: { pageId: serverPage.id },
+                    json: pendingUpdates,
+                });
+            }
+        }).catch(() => {
+            draftPersistenceStateRef.current = "idle";
+        });
+    };
+
+    const updatePage = (pageId: string, updates: Partial<KnowledgePage>) => {
+        if (draftRef.current?.page.id === pageId) {
+            const currentDraft = draftRef.current;
+            const nextPage = { ...currentDraft.page, ...updates, updated: "today" };
+            const nextDraft: KnowledgeDraft = { ...currentDraft, page: nextPage };
+            draftRef.current = nextDraft;
+            setDraft(nextDraft);
+
+            if (draftPersistenceStateRef.current === "idle") {
+                if (hasRealDraftEdit(currentDraft, nextPage.title, nextPage.blocks)) {
+                    persistDraft(nextPage);
+                }
+            } else if (draftPersistenceStateRef.current === "creating") {
+                const json: PageUpdatePayload = {};
+                if (updates.title !== undefined) json.title = updates.title;
+                if (updates.blocks !== undefined) json.content = JSON.stringify(updates.blocks);
+                if (updates.status !== undefined) {
+                    json.status = updates.status === "published" ? "PUBLISHED" : updates.status === "review" ? "REVIEW" : "DRAFT";
+                }
+                if (updates.favorite !== undefined) json.isFeatured = updates.favorite;
+                if (Object.keys(json).length > 0) {
+                    pendingPageUpdates.current.set(pageId, {
+                        ...pendingPageUpdates.current.get(pageId),
+                        ...json,
+                    });
+                }
+            }
+            return;
+        }
+
+        const existingPage = pages.find((page) => page.id === pageId);
+        setPages((current) => current.map((page) => page.id === pageId ? { ...page, ...updates, updated: "today" } : page));
+
+        const json: PageUpdatePayload = {};
+        if (updates.title !== undefined) json.title = updates.title;
+        if (updates.blocks !== undefined) json.content = JSON.stringify(updates.blocks);
+        if (updates.status !== undefined) {
+            json.status = updates.status === "published" ? "PUBLISHED" : updates.status === "review" ? "REVIEW" : "DRAFT";
+        }
+        if (updates.favorite !== undefined) json.isFeatured = updates.favorite;
+        if (!existingPage?.isPersisted) {
+            return;
+        }
+        if (Object.keys(json).length > 0) schedulePageSave(pageId, json);
+    };
+
+    const showPage = (page: KnowledgePage) => {
+        setSelectedPageId(page.id);
         setActiveSpaceId(page.spaceId);
         setViewMode("page");
         setIsContextOpen(true);
         setIsSidebarOpen(false);
         setIsSidebarCollapsed(false);
-        // setIsSearchOpen(false);
-        window.history.replaceState(window.history.state, "", `/knowledge?page=${encodeURIComponent(pageId)}`);
+        window.history.replaceState(window.history.state, "", `/knowledge?page=${encodeURIComponent(page.id)}`);
+    };
+
+    const openPage = (pageId: string) => {
+        draftRef.current = null;
+        setDraft(null);
+        draftPersistenceStateRef.current = "idle";
+        const page = pages.find((candidate) => candidate.id === pageId);
+        if (!page) return;
+        showPage(page);
     };
 
     function goHome() {
+        draftRef.current = null;
+        setDraft(null);
+        draftPersistenceStateRef.current = "idle";
         setSelectedPageId(null);
         setViewMode("home");
         setIsContextOpen(false);
@@ -151,6 +391,9 @@ const KnowledgeView = () => {
     }
 
     const goToTable = (statusFilter: KnowledgeStatus | "all" = "all") => {
+        draftRef.current = null;
+        setDraft(null);
+        draftPersistenceStateRef.current = "idle";
         setSelectedPageId(null);
         setViewMode("table");
         setIsContextOpen(false);
@@ -217,15 +460,24 @@ const KnowledgeView = () => {
             followed: false,
             archived: false,
         };
-        setPages((current) => [...current, page]);
-        setSelectedPageId(page.id);
-        setActiveSpaceId(page.spaceId);
-        setViewMode("page");
-        setIsContextOpen(true);
-        setIsSidebarOpen(false);
-        setIsSidebarCollapsed(false);
-        // setIsSearchOpen(false);
-        window.history.replaceState(window.history.state, "", `/knowledge?page=${encodeURIComponent(page.id)}`);
+
+        if (draftRef.current) {
+            showPage(draftRef.current.page);
+            return;
+        }
+
+        const draftId = crypto.randomUUID();
+        const newDraft = createKnowledgeDraft(
+            draftId,
+            page.title,
+            page.blocks,
+            activeSpaceId,
+            page.category,
+        );
+        draftRef.current = newDraft;
+        setDraft(newDraft);
+        draftPersistenceStateRef.current = "idle";
+        showPage(newDraft.page);
     };
 
     const handleCreateSpace = (name: string) => {
@@ -252,13 +504,21 @@ const KnowledgeView = () => {
 
     const handleToggleFavorite = (pageId: string) => {
         const target = pages.find((page) => page.id === pageId);
-        if (target) {
-            setPages((current) => current.map((page) => page.id === pageId ? { ...page, favorite: !page.favorite } : page));
-        }
+        if (target) updatePage(pageId, { favorite: !target.favorite });
     };
 
-    const handlePageAction = (action: PageHeaderAction) => {
+    const handlePageAction = async (action: PageHeaderAction) => {
         if (!selectedPage) return;
+        if (draftRef.current?.page.id === selectedPage.id) {
+            if (action === "archive" || action === "delete") {
+                draftRef.current = null;
+                setDraft(null);
+                draftPersistenceStateRef.current = "idle";
+                pendingPageUpdates.current.delete(selectedPage.id);
+                goHome();
+            }
+            return;
+        }
         if (action === "copy") {
             void navigator.clipboard.writeText(window.location.href)
                 .then(() => toast.success(t("page-actions.link-copied")))
@@ -267,6 +527,7 @@ const KnowledgeView = () => {
             const duplicate: KnowledgePage = {
                 ...selectedPage,
                 id: `page-${Date.now()}`,
+                isPersisted: false,
                 title: `${selectedPage.title} · ${t("page-actions.copy-suffix")}`,
                 updated: "today",
                 blocks: selectedPage.blocks.map((block, index) => ({ ...block, id: `duplicate-${Date.now()}-${index}`, task: block.task ? { ...block.task } : undefined })),
@@ -284,9 +545,44 @@ const KnowledgeView = () => {
         } else if (action === "template") {
             toast.success(t("page-actions.template-saved"));
         } else if (action === "archive") {
-            updatePage(selectedPage.id, { archived: true });
+            const pendingTimeout = saveTimeouts.current.get(selectedPage.id);
+            if (pendingTimeout !== undefined) {
+                window.clearTimeout(pendingTimeout);
+                saveTimeouts.current.delete(selectedPage.id);
+            }
+            const pendingUpdates = pendingPageUpdates.current.get(selectedPage.id);
+            pendingPageUpdates.current.delete(selectedPage.id);
+            if (selectedPage.isPersisted) {
+                try {
+                    if (pendingUpdates) {
+                        await updatePageMutation.mutateAsync({
+                            param: { pageId: selectedPage.id },
+                            json: pendingUpdates,
+                        });
+                    }
+                    await archivePageMutation.mutateAsync({ param: { pageId: selectedPage.id } });
+                } catch {
+                    return;
+                }
+                setPages((current) => current.filter((page) => page.id !== selectedPage.id));
+            } else {
+                updatePage(selectedPage.id, { archived: true });
+            }
             goHome();
         } else if (action === "delete") {
+            const pendingTimeout = saveTimeouts.current.get(selectedPage.id);
+            if (pendingTimeout !== undefined) {
+                window.clearTimeout(pendingTimeout);
+                saveTimeouts.current.delete(selectedPage.id);
+            }
+            pendingPageUpdates.current.delete(selectedPage.id);
+            if (selectedPage.isPersisted) {
+                try {
+                    await deletePageMutation.mutateAsync({ param: { pageId: selectedPage.id } });
+                } catch {
+                    return;
+                }
+            }
             setPages((current) => current.filter((page) => page.id !== selectedPage.id));
             goHome();
         }
@@ -396,7 +692,7 @@ const KnowledgeView = () => {
                     {viewMode === "page" && selectedPage ? (
                         <PageEditor
                             page={selectedPage}
-                            isLoading={isLoading}
+                            isLoading={isLoading || pagesQuery.isLoading}
                             onTitleChange={(title) => updatePage(selectedPage.id, { title })}
                             onBlocksChange={(blocks) => updatePage(selectedPage.id, { blocks })}
                         />

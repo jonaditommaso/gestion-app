@@ -67,6 +67,7 @@ export type EditorBlock = {
 
 export type KnowledgePage = {
     id: string;
+    isPersisted?: boolean;
     title: string;
     category: KnowledgeCategory;
     updated: string;
