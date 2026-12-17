@@ -33,3 +33,17 @@ export const updateKnowledgeCategorySchema = z.object({
     name: z.string().trim().min(1).optional(),
     metadata: z.string().optional().nullable(),
 }).refine((value) => Object.keys(value).length > 0);
+
+export const addKnowledgePageMembersSchema = z.object({
+    members: z.array(z.object({
+        userId: z.string().trim().min(1),
+        name: z.string().trim().min(1),
+        email: z.string().trim().email(),
+        role: z.enum(["OWNER", "EDITOR", "VIEWER"]),
+        avatarId: z.string().trim().min(1).optional().nullable(),
+    })).min(1),
+});
+
+export const updateKnowledgePageMemberSchema = z.object({
+    role: z.enum(["OWNER", "EDITOR", "VIEWER"]),
+});

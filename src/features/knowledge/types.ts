@@ -1,6 +1,7 @@
 import type { Models } from "node-appwrite";
 
 export type KnowledgePageStatus = "DRAFT" | "PUBLISHED" | "REVIEW";
+export type KnowledgePageMemberRole = "OWNER" | "EDITOR" | "VIEWER";
 
 export interface KnowledgePageCategoryDocument extends Models.Document {
     teamId: string;
@@ -10,9 +11,11 @@ export interface KnowledgePageCategoryDocument extends Models.Document {
 
 export interface KnowledgePageMemberDocument extends Models.Document {
     teamId: string;
-    name?: string;
-    userId?: string;
-    email?: string;
+    role: KnowledgePageMemberRole;
+    name: string;
+    userId: string;
+    email: string;
+    avatarId: string | null;
 }
 
 export interface KnowledgePageDocument extends Models.Document {

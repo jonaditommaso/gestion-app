@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
-import { ID, Query } from "node-appwrite";
-import { DATABASE_ID, PAGES_CATEGORIES_ID, PAGES_ID, PAGES_MEMBERS_ID } from "@/config";
+import { ID, Query, Databases } from "node-appwrite";
+import { DATABASE_ID, MEMBERSHIPS_ID, PAGES_CATEGORIES_ID, PAGES_ID, PAGES_MEMBERS_ID, ROLES_PERMISSIONS_ID } from "@/config";
 import { getActiveContext } from "@/features/team/server/utils";
 import { sessionMiddleware, demoGuard } from "@/lib/session-middleware";
 import {
@@ -9,8 +9,33 @@ import {
     updateKnowledgePageSchema,
     createKnowledgeCategorySchema,
     updateKnowledgeCategorySchema,
+    addKnowledgePageMembersSchema,
+    updateKnowledgePageMemberSchema,
 } from "../schemas";
 import type { KnowledgePageCategoryDocument, KnowledgePageDocument, KnowledgePageMemberDocument } from "../types";
+import { DEFAULT_ROLE_PERMISSIONS, PERMISSIONS, type RoleType } from "@/features/roles/constants";
+import type { Membership } from "@/features/team/types";
+
+const hasManageUsersPermission = async (
+    databases: Databases,
+    teamId: string,
+    role: string,
+): Promise<boolean> => {
+    const rolePermissions = await databases.listDocuments(
+        DATABASE_ID,
+        ROLES_PERMISSIONS_ID,
+        [
+            Query.equal("teamId", teamId),
+            Query.equal("role", role),
+            Query.limit(1),
+        ],
+    );
+    const storedPermissions = rolePermissions.documents[0]?.permissions;
+    const permissions = Array.isArray(storedPermissions)
+        ? storedPermissions as string[]
+        : DEFAULT_ROLE_PERMISSIONS[role as RoleType] ?? [];
+    return permissions.includes(PERMISSIONS.MANAGE_USERS);
+};
 
 const app = new Hono()
     .get(
@@ -279,6 +304,141 @@ const app = new Hono()
             );
 
             return ctx.json({ data: { documents: result.documents, total: result.total } });
+        },
+    )
+    .post(
+        "/members",
+        sessionMiddleware,
+        demoGuard,
+        zValidator("json", addKnowledgePageMembersSchema),
+        async (ctx) => {
+            const user = ctx.get("user");
+            const databases = ctx.get("databases");
+            const context = await getActiveContext(user, ctx.get("activeOrgId"));
+            if (!context) return ctx.json({ error: "No active organization" }, 400);
+            const allowed = await hasManageUsersPermission(
+                databases,
+                context.org.appwriteTeamId,
+                context.membership.role,
+            );
+            if (!allowed) return ctx.json({ error: "Unauthorized" }, 403);
+
+            const { members } = ctx.req.valid("json");
+            const memberships = await databases.listDocuments<Membership>(
+                DATABASE_ID,
+                MEMBERSHIPS_ID,
+                [
+                    Query.equal("organizationId", context.membership.organizationId),
+                    Query.limit(500),
+                ],
+            );
+            const organizationUserIds = new Set(memberships.documents.map((membership) => membership.userId));
+            const validMembers = members.filter((member) => organizationUserIds.has(member.userId));
+
+            const results = await Promise.all(validMembers.map(async (member) => {
+                const existing = await databases.listDocuments<KnowledgePageMemberDocument>(
+                    DATABASE_ID,
+                    PAGES_MEMBERS_ID,
+                    [
+                        Query.equal("teamId", context.org.appwriteTeamId),
+                        Query.equal("userId", member.userId),
+                        Query.limit(1),
+                    ],
+                );
+                if (existing.documents[0]) return { document: existing.documents[0], added: false };
+
+                const document = await databases.createDocument<KnowledgePageMemberDocument>(
+                    DATABASE_ID,
+                    PAGES_MEMBERS_ID,
+                    ID.unique(),
+                    {
+                        teamId: context.org.appwriteTeamId,
+                        userId: member.userId,
+                        name: member.name,
+                        email: member.email,
+                        role: member.role,
+                        avatarId: member.avatarId ?? null,
+                    },
+                );
+                return { document, added: true };
+            }));
+
+            const created = results.map((result) => result.document);
+            const added = results.filter((result) => result.added).length;
+            return ctx.json({ data: { documents: created, added } }, 201);
+        },
+    )
+    .delete(
+        "/members/:memberId",
+        sessionMiddleware,
+        demoGuard,
+        async (ctx) => {
+            const user = ctx.get("user");
+            const databases = ctx.get("databases");
+            const context = await getActiveContext(user, ctx.get("activeOrgId"));
+            if (!context) return ctx.json({ error: "No active organization" }, 400);
+            const allowed = await hasManageUsersPermission(
+                databases,
+                context.org.appwriteTeamId,
+                context.membership.role,
+            );
+            if (!allowed) return ctx.json({ error: "Unauthorized" }, 403);
+
+            const { memberId } = ctx.req.param();
+            const existing = await databases.listDocuments<KnowledgePageMemberDocument>(
+                DATABASE_ID,
+                PAGES_MEMBERS_ID,
+                [
+                    Query.equal("$id", memberId),
+                    Query.equal("teamId", context.org.appwriteTeamId),
+                    Query.limit(1),
+                ],
+            );
+            const member = existing.documents[0];
+            if (!member) return ctx.json({ error: "Member not found" }, 404);
+
+            await databases.deleteDocument(DATABASE_ID, PAGES_MEMBERS_ID, member.$id);
+            return ctx.json({ data: { $id: member.$id } });
+        },
+    )
+    .patch(
+        "/members/:memberId",
+        sessionMiddleware,
+        demoGuard,
+        zValidator("json", updateKnowledgePageMemberSchema),
+        async (ctx) => {
+            const user = ctx.get("user");
+            const databases = ctx.get("databases");
+            const context = await getActiveContext(user, ctx.get("activeOrgId"));
+            if (!context) return ctx.json({ error: "No active organization" }, 400);
+            const allowed = await hasManageUsersPermission(
+                databases,
+                context.org.appwriteTeamId,
+                context.membership.role,
+            );
+            if (!allowed) return ctx.json({ error: "Unauthorized" }, 403);
+
+            const { memberId } = ctx.req.param();
+            const existing = await databases.listDocuments<KnowledgePageMemberDocument>(
+                DATABASE_ID,
+                PAGES_MEMBERS_ID,
+                [
+                    Query.equal("$id", memberId),
+                    Query.equal("teamId", context.org.appwriteTeamId),
+                    Query.limit(1),
+                ],
+            );
+            const member = existing.documents[0];
+            if (!member) return ctx.json({ error: "Member not found" }, 404);
+
+            const { role } = ctx.req.valid("json");
+            const updated = await databases.updateDocument<KnowledgePageMemberDocument>(
+                DATABASE_ID,
+                PAGES_MEMBERS_ID,
+                member.$id,
+                { role },
+            );
+            return ctx.json({ data: updated });
         },
     )
     .post(

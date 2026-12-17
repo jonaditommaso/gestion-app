@@ -26,6 +26,9 @@ import {
     type KnowledgeDraft,
 } from "./draft-state";
 import { templateDocumentTypes } from "./documentVisuals";
+import ManageKnowledgeMembersModal from "./components/ManageKnowledgeMembersModal";
+import { useCurrentUserPermissions } from "@/features/roles/hooks/useCurrentUserPermissions";
+import { PERMISSIONS } from "@/features/roles/constants";
 import {
     mockRelatedItems,
     mockTasks,
@@ -91,6 +94,8 @@ const toKnowledgePage = (document: KnowledgePageDocument, author: string): Knowl
 const KnowledgeView = () => {
     const t = useTranslations("landing.docs.knowledge");
     const { isDemo, isLoadingTeamContext } = useAppContext();
+    const { hasPermission } = useCurrentUserPermissions();
+    const canManageKnowledgeMembers = hasPermission(PERMISSIONS.MANAGE_USERS) && !isDemo;
     const pagesQuery = useGetPages();
     const createPageMutation = useCreatePage();
     const updatePageMutation = useUpdatePage();
@@ -664,6 +669,7 @@ const KnowledgeView = () => {
                             <span className="text-[11px] font-semibold text-[#55745b] dark:text-emerald-300">GestioPedia</span>
                             {viewMode === "table" && <span className="text-[10px] text-muted-foreground">/ {t("all-pages")}</span>}
                         </div>
+                        {canManageKnowledgeMembers && <ManageKnowledgeMembersModal />}
                     </header>
                 )}
 
