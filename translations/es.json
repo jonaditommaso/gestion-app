@@ -868,10 +868,10 @@
                 "pages-count": "{count, plural, one {# página} other {# páginas}} en la biblioteca",
                 "times": {
                     "today": "hoy",
-                    "two-hours": "hace 2 horas",
-                    "yesterday": "ayer",
-                    "three-days": "hace 3 días",
-                    "last-week": "la semana pasada"
+                    "two-hours": "2 h",
+                    "yesterday": "1 d",
+                    "three-days": "3 d",
+                    "last-week": "1 sem"
                 },
                 "status": {
                     "todo": "To do",

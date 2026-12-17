@@ -116,7 +116,7 @@ const PagesSearch = ({
                         >
                             <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-foreground">{page.title}</span>
                             <CategoryMark category={page.category} label={t(`categories.${page.category}`)} chip />
-                            <span className="shrink-0 text-[9px] text-muted-foreground">{t(`times.${page.updated}`)}</span>
+                            <span className="shrink-0 text-[12px] leading-none text-slate-600 dark:text-slate-300">{t(`times.${page.updated}`)}</span>
                         </button>
                     )) : (
                         <p className="px-3 py-4 text-center text-[10px] text-muted-foreground">{t("empty-title")}</p>

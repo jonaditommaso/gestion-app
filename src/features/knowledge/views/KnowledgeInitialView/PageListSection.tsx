@@ -27,7 +27,7 @@ const PageListSection = ({ title, pages, onSelectPage, onToggleFavorite, emptyMe
                                 <DocumentIcon documentType={getDocumentType(page)} />
                                 <span className="min-w-0 flex-1 truncate text-[10px] font-medium text-foreground">{page.title}</span>
                             </button>
-                            <span className="shrink-0 text-[8px] text-muted-foreground">{t(`times.${page.updated}`)}</span>
+                            <span className="shrink-0 text-[12px] leading-none text-slate-600 dark:text-slate-300">{t(`times.${page.updated}`)}</span>
                             <button
                                 type="button"
                                 aria-label={page.favorite ? t("page-actions.unpin") : t("page-actions.pin")}
