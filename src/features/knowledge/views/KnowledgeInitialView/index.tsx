@@ -109,8 +109,8 @@ const KnowledgeInitialView = ({
     return (
         <div className="h-full overflow-hidden px-4 py-3 sm:px-8">
             <div className="flex h-full w-full items-center justify-center">
-                <div className="w-full max-w-[1040px] mb-24">
-                    <section className="mx-auto max-w-[680px] text-center">
+                <div className="w-full max-w-[680px]">
+                    <section className="w-full text-center">
                         <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{t("home.eyebrow")}</p>
                         <h1 className="mb-4 text-[25px] font-semibold tracking-[-0.05em] text-foreground sm:text-[29px]">{t("home.search-title")}</h1>
                         <PagesSearch
@@ -123,7 +123,7 @@ const KnowledgeInitialView = ({
                         />
                     </section>
 
-                    <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+                    <div className="mt-5 grid grid-cols-3 gap-3">
                         <section
                             className="relative min-w-0"
                             onPointerLeave={() => {
