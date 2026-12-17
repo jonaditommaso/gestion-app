@@ -27,7 +27,6 @@ import {
 } from "./draft-state";
 import { templateDocumentTypes } from "./documentVisuals";
 import {
-    initialKnowledgePages,
     mockRelatedItems,
     mockTasks,
     type EditorBlock,
@@ -97,15 +96,7 @@ const KnowledgeView = () => {
     const updatePageMutation = useUpdatePage();
     const archivePageMutation = useArchivePage();
     const deletePageMutation = useDeletePage();
-    const [pages, setPages] = useState<KnowledgePage[]>(() => initialKnowledgePages.map((page) => ({
-        ...page,
-        blocks: [...page.blocks],
-        linkedTaskIds: [...page.linkedTaskIds],
-        backlinks: [...page.backlinks],
-        comments: [...page.comments],
-        versions: [...page.versions],
-        tags: [...page.tags],
-    })));
+    const [pages, setPages] = useState<KnowledgePage[]>([]);
     const tasks: Task[] = mockTasks;
     const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<ViewMode>("home");
