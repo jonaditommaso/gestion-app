@@ -3,12 +3,11 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowDownUp, ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { KnowledgePage, KnowledgeSpace, KnowledgeStatus } from "../../mocks/knowledgeData";
+import type { KnowledgePage, KnowledgeStatus } from "../../mocks/knowledgeData";
 import CategoryMark from "../../components/CategoryMark";
 
 type PagesTableViewProps = {
     pages: KnowledgePage[];
-    spaces: KnowledgeSpace[];
     initialStatusFilter?: KnowledgeStatus | "all";
     onSelectPage: (pageId: string) => void;
 };
@@ -17,9 +16,8 @@ type SortKey = "title" | "category" | "responsible" | "status" | "related" | "ta
 
 const statuses: KnowledgeStatus[] = ["draft", "published", "review"];
 
-const PagesTableView = ({ pages, spaces, initialStatusFilter = "all", onSelectPage }: PagesTableViewProps) => {
+const PagesTableView = ({ pages, initialStatusFilter = "all", onSelectPage }: PagesTableViewProps) => {
     const t = useTranslations("landing.docs.knowledge");
-    const [spaceFilter, setSpaceFilter] = useState("all");
     const [responsibleFilter, setResponsibleFilter] = useState("all");
     const [statusFilter, setStatusFilter] = useState<KnowledgeStatus | "all">(initialStatusFilter);
     const [tagFilter, setTagFilter] = useState("all");
@@ -31,7 +29,6 @@ const PagesTableView = ({ pages, spaces, initialStatusFilter = "all", onSelectPa
     const tags = useMemo(() => [...new Set(pages.flatMap((page) => page.tags))], [pages]);
     const filteredPages = useMemo(() => {
         const now = pages.filter((page) => {
-            if (spaceFilter !== "all" && page.spaceId !== spaceFilter) return false;
             if (responsibleFilter !== "all" && page.responsible !== responsibleFilter) return false;
             if (statusFilter !== "all" && page.status !== statusFilter) return false;
             if (tagFilter !== "all" && !page.tags.includes(tagFilter)) return false;
@@ -56,7 +53,7 @@ const PagesTableView = ({ pages, spaces, initialStatusFilter = "all", onSelectPa
             const comparison = firstValue.localeCompare(secondValue);
             return ascending ? comparison : -comparison;
         });
-    }, [pages, spaceFilter, responsibleFilter, statusFilter, tagFilter, ageFilter, sortKey, ascending, t]);
+    }, [pages, responsibleFilter, statusFilter, tagFilter, ageFilter, sortKey, ascending, t]);
 
     const sort = (key: SortKey) => {
         if (sortKey === key) setAscending((current) => !current);
@@ -84,10 +81,6 @@ const PagesTableView = ({ pages, spaces, initialStatusFilter = "all", onSelectPa
                 <h1 className="text-[26px] font-semibold tracking-[-0.045em] text-foreground">{t("all-pages")}</h1>
             </div>
             <div className="mb-4 flex flex-wrap gap-2">
-                <select aria-label={t("table.filter-space")} value={spaceFilter} onChange={(event) => setSpaceFilter(event.target.value)} className={filterClass}>
-                    <option value="all">{t("table.all-spaces")}</option>
-                    {spaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
-                </select>
                 <select aria-label={t("table.filter-responsible")} value={responsibleFilter} onChange={(event) => setResponsibleFilter(event.target.value)} className={filterClass}>
                     <option value="all">{t("table.all-responsibles")}</option>
                     {responsibles.map((person) => <option key={person} value={person}>{person}</option>)}

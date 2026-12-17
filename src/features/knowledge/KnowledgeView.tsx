@@ -28,13 +28,11 @@ import {
 import { templateDocumentTypes } from "./documentVisuals";
 import {
     initialKnowledgePages,
-    initialKnowledgeSpaces,
     mockRelatedItems,
     mockTasks,
     type EditorBlock,
     type KnowledgeCategory,
     type KnowledgePage,
-    type KnowledgeSpace,
     type KnowledgeStatus,
     type KnowledgeTemplate,
     type Task,
@@ -71,6 +69,7 @@ const parsePageContent = (content: string): EditorBlock[] => {
 const toKnowledgePage = (document: KnowledgePageDocument, author: string): KnowledgePage => ({
     id: document.$id,
     isPersisted: true,
+    categoryId: document.categoryId,
     documentType: "blank",
     title: document.title,
     category: "guides",
@@ -78,7 +77,6 @@ const toKnowledgePage = (document: KnowledgePageDocument, author: string): Knowl
     author,
     status: document.status === "PUBLISHED" ? "published" : document.status === "REVIEW" ? "review" : "draft",
     tags: [],
-    spaceId: "general",
     parentId: document.parentId ?? undefined,
     favorite: document.isFeatured,
     needsReview: document.status === "REVIEW",
@@ -109,8 +107,6 @@ const KnowledgeView = () => {
         tags: [...page.tags],
     })));
     const tasks: Task[] = mockTasks;
-    const [spaces, setSpaces] = useState<KnowledgeSpace[]>(initialKnowledgeSpaces);
-    const [activeSpaceId, setActiveSpaceId] = useState("general");
     const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<ViewMode>("home");
     const [searchQuery, setSearchQuery] = useState("");
@@ -130,7 +126,7 @@ const KnowledgeView = () => {
     const selectedPage = (draft?.page.id === selectedPageId ? draft.page : null)
         ?? pages.find((page) => page.id === selectedPageId)
         ?? null;
-    const activeSpacePages = pages.filter((page) => page.spaceId === activeSpaceId && !page.archived);
+    const activeSpacePages = pages.filter((page) => !page.archived);
     const linkedTasks = selectedPage ? tasks.filter((task) => selectedPage.linkedTaskIds.includes(task.id)) : [];
     const availableTasks = selectedPage ? tasks.filter((task) => !selectedPage.linkedTaskIds.includes(task.id)) : [];
     const pinnedPageIds = pages.filter((page) => page.favorite).map((page) => page.id);
@@ -175,7 +171,6 @@ const KnowledgeView = () => {
                 setPages((current) => [...current, page]);
             }
             setSelectedPageId(page.id);
-            setActiveSpaceId(page.spaceId);
             setViewMode("page");
             setIsContextOpen(true);
         } else if (new URLSearchParams(window.location.search).get("view") === "all") {
@@ -280,6 +275,7 @@ const KnowledgeView = () => {
                 content: JSON.stringify(page.blocks),
                 status: "DRAFT",
                 parentId: persistedParent,
+                categoryId: page.categoryId,
             },
         }).then(({ data }) => {
             const latestDraft = draftRef.current;
@@ -362,7 +358,6 @@ const KnowledgeView = () => {
 
     const showPage = (page: KnowledgePage) => {
         setSelectedPageId(page.id);
-        setActiveSpaceId(page.spaceId);
         setViewMode("page");
         setIsContextOpen(true);
         setIsSidebarOpen(false);
@@ -405,7 +400,7 @@ const KnowledgeView = () => {
         window.history.replaceState(window.history.state, "", "/knowledge?view=all");
     };
 
-    const handleCreatePage = (template: KnowledgeTemplate, parentId?: string, projectName?: string) => {
+    const handleCreatePage = (template: KnowledgeTemplate, parentId?: string, projectName?: string, categoryId?: string | null) => {
         const categoryByTemplate: Record<KnowledgeTemplate, KnowledgeCategory> = {
             blank: "guides",
             guide: "guides",
@@ -442,6 +437,7 @@ const KnowledgeView = () => {
         };
         const page: KnowledgePage = {
             id: `page-${Date.now()}`,
+            categoryId,
             documentType: templateDocumentTypes[template],
             title: t(`templates.pageTitles.${template}`),
             category: categoryByTemplate[template],
@@ -450,7 +446,6 @@ const KnowledgeView = () => {
             responsible: t("you"),
             status: "draft",
             tags: [],
-            spaceId: activeSpaceId,
             parentId,
             favorite: false,
             needsReview: false,
@@ -474,8 +469,8 @@ const KnowledgeView = () => {
             draftId,
             page.title,
             page.blocks,
-            activeSpaceId,
             page.category,
+            categoryId,
         );
         draftRef.current = newDraft;
         setDraft(newDraft);
@@ -483,16 +478,10 @@ const KnowledgeView = () => {
         showPage(newDraft.page);
     };
 
-    const handleCreateSpace = (name: string) => {
-        const space: KnowledgeSpace = { id: `space-${Date.now()}`, name };
-        setSpaces((current) => [...current, space]);
-        setActiveSpaceId(space.id);
-    };
-
     const handleDropPage = (draggedId: string, targetId: string) => {
         const dragged = pages.find((page) => page.id === draggedId);
         const target = pages.find((page) => page.id === targetId);
-        if (!dragged || !target || dragged.spaceId !== target.spaceId || dragged.id === target.id) return;
+        if (!dragged || !target || dragged.id === target.id) return;
         setPages((current) => {
             const next = [...current];
             const from = next.findIndex((page) => page.id === draggedId);
@@ -627,15 +616,11 @@ const KnowledgeView = () => {
                     tableActive={viewMode === "table"}
                     mobileOpen={isSidebarOpen}
                     collapsed={isSidebarCollapsed}
-                    spaces={spaces}
-                    activeSpaceId={activeSpaceId}
                     // onOpenSearch={() => setIsSearchOpen(true)}
                     onSelectPage={openPage}
                     onGoHome={goHome}
                     onGoToTable={() => goToTable()}
                     onCreateFromTemplate={handleCreatePage}
-                    onCreateSpace={handleCreateSpace}
-                    onSpaceChange={setActiveSpaceId}
                     onCreateChild={handleCreateChild}
                     onDropPage={handleDropPage}
                     onClose={() => setIsSidebarOpen(false)}
@@ -700,7 +685,7 @@ const KnowledgeView = () => {
                             onBlocksChange={(blocks) => updatePage(selectedPage.id, { blocks })}
                         />
                     ) : viewMode === "table" ? (
-                        <PagesTableView key={tableStatusFilter} pages={pages} spaces={spaces} initialStatusFilter={tableStatusFilter} onSelectPage={openPage} />
+                        <PagesTableView key={tableStatusFilter} pages={pages} initialStatusFilter={tableStatusFilter} onSelectPage={openPage} />
                     ) : (
                         <KnowledgeInitialView
                             pages={activeSpacePages}

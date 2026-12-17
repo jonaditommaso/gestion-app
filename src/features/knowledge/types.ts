@@ -2,6 +2,12 @@ import type { Models } from "node-appwrite";
 
 export type KnowledgePageStatus = "DRAFT" | "PUBLISHED" | "REVIEW";
 
+export interface KnowledgePageCategoryDocument extends Models.Document {
+    teamId: string;
+    name: string;
+    metadata: string | null;
+}
+
 export interface KnowledgePageDocument extends Models.Document {
     teamId: string;
     parentId: string | null;

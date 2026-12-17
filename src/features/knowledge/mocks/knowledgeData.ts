@@ -2,11 +2,6 @@ export type KnowledgeCategory = "guides" | "process" | "people" | "templates";
 
 export type KnowledgeStatus = "draft" | "published" | "review";
 
-export type KnowledgeSpace = {
-    id: string;
-    name: string;
-};
-
 export type PageComment = {
     id: string;
     author: string;
@@ -68,6 +63,7 @@ export type EditorBlock = {
 export type KnowledgePage = {
     id: string;
     isPersisted?: boolean;
+    categoryId?: string | null;
     documentType?: import("../documentVisuals").KnowledgeDocumentType;
     title: string;
     category: KnowledgeCategory;
@@ -76,7 +72,6 @@ export type KnowledgePage = {
     responsible?: string;
     status: KnowledgeStatus;
     tags: string[];
-    spaceId: string;
     parentId?: string;
     favorite: boolean;
     needsReview: boolean;
@@ -101,11 +96,6 @@ export type KnowledgeTemplate =
     | "meeting"
     | "playbook"
     | "project";
-
-export const initialKnowledgeSpaces: KnowledgeSpace[] = [
-    { id: "general", name: "General" },
-    { id: "sales", name: "Ventas" },
-];
 
 export const mentionSuggestions = [
     { type: "person", label: "Lucía Fernández", detail: "Persona" },
@@ -147,7 +137,6 @@ export const initialKnowledgePages: KnowledgePage[] = [
         responsible: "Lucía Fernández",
         status: "review",
         tags: ["kick-off", "inicio"],
-        spaceId: "general",
         favorite: true,
         needsReview: true,
         blocks: [
@@ -186,7 +175,6 @@ export const initialKnowledgePages: KnowledgePage[] = [
         responsible: "Mateo Rossi",
         status: "published",
         tags: ["ventas", "proceso"],
-        spaceId: "sales",
         favorite: true,
         needsReview: false,
         blocks: [
@@ -215,7 +203,6 @@ export const initialKnowledgePages: KnowledgePage[] = [
         responsible: "Valentina Cruz",
         status: "published",
         tags: ["equipo"],
-        spaceId: "general",
         parentId: "getting-started",
         favorite: false,
         needsReview: false,
@@ -243,7 +230,6 @@ export const initialKnowledgePages: KnowledgePage[] = [
         responsible: "Sofía Bianchi",
         status: "draft",
         tags: ["reuniones"],
-        spaceId: "general",
         parentId: "team-handbook",
         favorite: false,
         needsReview: false,

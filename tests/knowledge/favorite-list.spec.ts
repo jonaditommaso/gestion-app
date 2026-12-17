@@ -10,7 +10,6 @@ const page = (id: string, favorite: boolean): KnowledgePage => ({
     author: "Test",
     status: "draft",
     tags: [],
-    spaceId: "general",
     favorite,
     needsReview: false,
     blocks: [],

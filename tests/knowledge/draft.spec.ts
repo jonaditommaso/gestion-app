@@ -17,7 +17,6 @@ test.describe("Knowledge — borradores", () => {
             "draft-1",
             "Sin título",
             blankBlocks,
-            "general",
             "guides",
         );
         let createRequests = 0;
@@ -34,7 +33,6 @@ test.describe("Knowledge — borradores", () => {
             "draft-2",
             "Sin título",
             blankBlocks,
-            "general",
             "guides",
         );
         const editedBlocks: EditorBlock[] = [

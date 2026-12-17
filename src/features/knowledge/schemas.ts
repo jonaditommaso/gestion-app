@@ -8,6 +8,7 @@ export const createKnowledgePageSchema = z.object({
     content: z.string(),
     status: knowledgePageStatusSchema,
     parentId: z.string().nullish(),
+    categoryId: z.string().nullish(),
 });
 
 export const updateKnowledgePageSchema = z.object({
@@ -15,4 +16,20 @@ export const updateKnowledgePageSchema = z.object({
     content: z.string().optional(),
     status: knowledgePageStatusSchema.optional(),
     isFeatured: z.boolean().optional(),
+    categoryId: z.string().nullish(),
+}).refine((value) => Object.keys(value).length > 0);
+
+export const knowledgeCategoryMetadataSchema = z.object({
+    icon: z.string().optional(),
+    color: z.string().optional(),
+}).passthrough();
+
+export const createKnowledgeCategorySchema = z.object({
+    name: z.string().trim().min(1),
+    metadata: z.string().optional().nullable(),
+});
+
+export const updateKnowledgeCategorySchema = z.object({
+    name: z.string().trim().min(1).optional(),
+    metadata: z.string().optional().nullable(),
 }).refine((value) => Object.keys(value).length > 0);

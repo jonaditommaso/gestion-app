@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Home, LayoutList } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { KnowledgePage, KnowledgeSpace, KnowledgeTemplate } from "../../mocks/knowledgeData";
+import type { KnowledgePage, KnowledgeTemplate } from "../../mocks/knowledgeData";
 import NewPageSplitButton from "./NewPageSplitButton";
 import PageTree from "./PageTree";
-import SpaceSwitcher from "./SpaceSwitcher";
+import PageCategorySwitcher from "./PageCategorySwitcher";
 
 type SidebarKnowledgeProps = {
     pages: KnowledgePage[];
@@ -16,15 +16,11 @@ type SidebarKnowledgeProps = {
     tableActive: boolean;
     mobileOpen: boolean;
     collapsed: boolean;
-    spaces: KnowledgeSpace[];
-    activeSpaceId: string;
     // onOpenSearch: () => void;
     onSelectPage: (pageId: string) => void;
     onGoHome: () => void;
     onGoToTable: () => void;
-    onCreateFromTemplate: (template: KnowledgeTemplate) => void;
-    onCreateSpace: (name: string) => void;
-    onSpaceChange: (spaceId: string) => void;
+    onCreateFromTemplate: (template: KnowledgeTemplate, parentId?: string, projectName?: string, categoryId?: string | null) => void;
     onCreateChild: (parentId: string) => void;
     onDropPage: (draggedId: string, targetId: string) => void;
     onClose: () => void;
@@ -38,22 +34,19 @@ const SidebarKnowledge = ({
     tableActive,
     mobileOpen,
     collapsed,
-    spaces,
-    activeSpaceId,
     // onOpenSearch,
     onSelectPage,
     onGoHome,
     onGoToTable,
     onCreateFromTemplate,
-    onCreateSpace,
-    onSpaceChange,
     onCreateChild,
     onDropPage,
     onClose,
 }: SidebarKnowledgeProps) => {
     const t = useTranslations("landing.docs.knowledge");
-    const currentSpacePages = useMemo(() => pages.filter((page) => page.spaceId === activeSpaceId && !page.archived), [pages, activeSpaceId]);
+    const currentSpacePages = useMemo(() => pages.filter((page) => !page.archived), [pages]);
     const [sidebarWidth, setSidebarWidth] = useState(280);
+    const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
     const [isResizing, setIsResizing] = useState(false);
     const resizeStart = useRef({ x: 0, width: 280 });
 
@@ -84,14 +77,14 @@ const SidebarKnowledge = ({
                     <div className="border-b border-background px-3.5 py-3.5">
                         <div className="flex items-center gap-2">
                             <div className="min-w-0 flex-1">
-                                <SpaceSwitcher spaces={spaces} activeSpaceId={activeSpaceId} onSelect={onSpaceChange} onCreateSpace={onCreateSpace} />
+                                <PageCategorySwitcher onCategoryChange={setActiveCategoryId} />
                             </div>
                             {/* <button type="button" aria-label={t("search-placeholder")} onClick={onOpenSearch} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-background bg-sidebar text-muted-foreground hover:bg-muted-foreground/20">
                                 <Search className="h-3.5 w-3.5" />
                             </button> */}
                         </div>
                         <div className="mt-2.5">
-                            <NewPageSplitButton onCreate={onCreateFromTemplate} />
+                            <NewPageSplitButton onCreate={(template) => onCreateFromTemplate(template, undefined, undefined, activeCategoryId)} />
                         </div>
                     </div>
 
