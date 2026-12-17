@@ -720,6 +720,14 @@
             },
             "knowledge": {
                 "brand": "GestioPedia",
+                "table": {
+                    "filter-favorite": "Preferiti",
+                    "all-favorites": "Tutti",
+                    "only-favorites": "Solo preferiti",
+                    "not-favorites": "Non preferiti",
+                    "filter-category": "Categoria",
+                    "all-categories": "Tutte le categorie"
+                },
                 "category": {
                     "create-first": "Crea categoria",
                     "new": "Nuova categoria",
@@ -803,15 +811,21 @@
                     "tags": "Etichette",
                     "updated": "Ultima modifica",
                     "filter-space": "Filtra per spazio",
-                    "filter-responsible": "Filtra per responsabile",
-                    "filter-status": "Filtra per stato",
-                    "filter-tag": "Filtra per etichetta",
-                    "filter-age": "Filtra per data",
+                    "filter-responsible": "Responsabile",
+                    "filter-status": "Stato",
+                    "filter-tag": "Etichetta",
+                    "filter-age": "Data",
                     "all-spaces": "Tutti gli spazi",
                     "all-responsibles": "Tutti i responsabili",
                     "all-statuses": "Tutti gli stati",
                     "all-tags": "Tutte le etichette",
                     "any-age": "Qualsiasi data",
+                    "filter-favorite": "Preferiti",
+                    "all-favorites": "Tutti",
+                    "only-favorites": "Solo preferiti",
+                    "not-favorites": "Non preferiti",
+                    "filter-category": "Categoria",
+                    "all-categories": "Tutte le categorie",
                     "no-results": "Nessuna pagina corrisponde a questi filtri."
                 },
                 "panel": {

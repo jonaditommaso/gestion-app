@@ -1,10 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowDownUp, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowDownUp, ArrowUp, CalendarDays, Folder, Star, Tag, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { KnowledgePage, KnowledgeStatus } from "../../mocks/knowledgeData";
-import CategoryMark from "../../components/CategoryMark";
+import { DocumentIcon, getDocumentType } from "../../documentVisuals";
+import { useGetPageCategories } from "../../api/use-get-page-categories";
+import FilterPopover from "./FilterPopover";
+import { useGetPageMembers } from "../../api/use-get-page-members";
 
 type PagesTableViewProps = {
     pages: KnowledgePage[];
@@ -22,17 +25,34 @@ const PagesTableView = ({ pages, initialStatusFilter = "all", onSelectPage }: Pa
     const [statusFilter, setStatusFilter] = useState<KnowledgeStatus | "all">(initialStatusFilter);
     const [tagFilter, setTagFilter] = useState("all");
     const [ageFilter, setAgeFilter] = useState("all");
+    const [favoriteFilter, setFavoriteFilter] = useState("all");
+    const [categoryFilter, setCategoryFilter] = useState("all");
     const [sortKey, setSortKey] = useState<SortKey>("updated");
     const [ascending, setAscending] = useState(false);
 
-    const responsibles = useMemo(() => [...new Set(pages.map((page) => page.responsible).filter((value): value is string => Boolean(value)))], [pages]);
+    const pageMembersQuery = useGetPageMembers();
+    const responsibles = useMemo(() => {
+        const memberNames = (pageMembersQuery.data?.documents ?? [])
+            .map((member) => member.name ?? member.email ?? member.userId)
+            .filter((value): value is string => Boolean(value));
+        return [...new Set(memberNames)];
+    }, [pageMembersQuery.data]);
+    // TODO: Tags are not backed by a collection yet. Keep using page.tags mock data until PAGES_TAGS is available.
     const tags = useMemo(() => [...new Set(pages.flatMap((page) => page.tags))], [pages]);
+    const categoriesQuery = useGetPageCategories();
+    const categories = useMemo(
+        () => categoriesQuery.data?.documents ?? [],
+        [categoriesQuery.data],
+    );
     const filteredPages = useMemo(() => {
         const now = pages.filter((page) => {
             if (responsibleFilter !== "all" && page.responsible !== responsibleFilter) return false;
             if (statusFilter !== "all" && page.status !== statusFilter) return false;
             if (tagFilter !== "all" && !page.tags.includes(tagFilter)) return false;
             if (ageFilter !== "all" && page.updated !== ageFilter) return false;
+            if (favoriteFilter === "favorites" && !page.favorite) return false;
+            if (favoriteFilter === "not-favorites" && page.favorite) return false;
+            if (categoryFilter !== "all" && page.categoryId !== categoryFilter) return false;
             return !page.archived;
         });
         return now.sort((first, second) => {
@@ -53,7 +73,7 @@ const PagesTableView = ({ pages, initialStatusFilter = "all", onSelectPage }: Pa
             const comparison = firstValue.localeCompare(secondValue);
             return ascending ? comparison : -comparison;
         });
-    }, [pages, responsibleFilter, statusFilter, tagFilter, ageFilter, sortKey, ascending, t]);
+    }, [pages, responsibleFilter, statusFilter, tagFilter, ageFilter, favoriteFilter, categoryFilter, sortKey, ascending, t]);
 
     const sort = (key: SortKey) => {
         if (sortKey === key) setAscending((current) => !current);
@@ -63,7 +83,6 @@ const PagesTableView = ({ pages, initialStatusFilter = "all", onSelectPage }: Pa
         }
     };
 
-    const filterClass = "h-8 min-w-[110px] rounded-lg border border-input bg-background px-2.5 text-[10px] text-foreground outline-none focus:border-ring";
     const columnLabel: Record<SortKey, string> = {
         title: t("table.title"),
         category: t("table.category"),
@@ -81,22 +100,78 @@ const PagesTableView = ({ pages, initialStatusFilter = "all", onSelectPage }: Pa
                 <h1 className="text-[26px] font-semibold tracking-[-0.045em] text-foreground">{t("all-pages")}</h1>
             </div>
             <div className="mb-4 flex flex-wrap gap-2">
-                <select aria-label={t("table.filter-responsible")} value={responsibleFilter} onChange={(event) => setResponsibleFilter(event.target.value)} className={filterClass}>
-                    <option value="all">{t("table.all-responsibles")}</option>
-                    {responsibles.map((person) => <option key={person} value={person}>{person}</option>)}
-                </select>
-                <select aria-label={t("table.filter-status")} value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as KnowledgeStatus | "all")} className={filterClass}>
-                    <option value="all">{t("table.all-statuses")}</option>
-                    {statuses.map((status) => <option key={status} value={status}>{t(`page-status.${status}`)}</option>)}
-                </select>
-                <select aria-label={t("table.filter-tag")} value={tagFilter} onChange={(event) => setTagFilter(event.target.value)} className={filterClass}>
-                    <option value="all">{t("table.all-tags")}</option>
-                    {tags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
-                </select>
-                <select aria-label={t("table.filter-age")} value={ageFilter} onChange={(event) => setAgeFilter(event.target.value)} className={filterClass}>
-                    <option value="all">{t("table.any-age")}</option>
-                    {["today", "two-hours", "yesterday", "three-days", "last-week"].map((age) => <option key={age} value={age}>{t(`times.${age}`)}</option>)}
-                </select>
+                <FilterPopover
+                    label={t("table.filter-responsible")}
+                    icon={UserRound}
+                    value={responsibleFilter}
+                    options={[
+                        { value: "all", label: t("table.all-responsibles") },
+                        ...responsibles.map((person) => ({ value: person, label: person })),
+                    ]}
+                    onChange={setResponsibleFilter}
+                />
+                <FilterPopover
+                    label={t("table.filter-status")}
+                    icon={ArrowDownUp}
+                    value={statusFilter}
+                    options={[
+                        { value: "all", label: t("table.all-statuses") },
+                        ...statuses.map((status) => ({
+                            value: status,
+                            label: t(`page-status.${status}`),
+                            dotClass: status === "published"
+                                ? "bg-emerald-500"
+                                : status === "review"
+                                    ? "bg-amber-500"
+                                    : "bg-slate-400",
+                        })),
+                    ]}
+                    onChange={(value) => setStatusFilter(value as KnowledgeStatus | "all")}
+                />
+                <FilterPopover
+                    label={t("table.filter-tag")}
+                    icon={Tag}
+                    value={tagFilter}
+                    options={[
+                        { value: "all", label: t("table.all-tags") },
+                        ...tags.map((tag) => ({ value: tag, label: tag })),
+                    ]}
+                    onChange={setTagFilter}
+                />
+                <FilterPopover
+                    label={t("table.filter-age")}
+                    icon={CalendarDays}
+                    value={ageFilter}
+                    options={[
+                        { value: "all", label: t("table.any-age") },
+                        ...["today", "two-hours", "yesterday", "three-days", "last-week"].map((age) => ({
+                            value: age,
+                            label: t(`times.${age}`),
+                        })),
+                    ]}
+                    onChange={setAgeFilter}
+                />
+                <FilterPopover
+                    label={t("table.filter-favorite")}
+                    icon={Star}
+                    value={favoriteFilter}
+                    options={[
+                        { value: "all", label: t("table.all-favorites") },
+                        { value: "favorites", label: t("table.only-favorites") },
+                        { value: "not-favorites", label: t("table.not-favorites") },
+                    ]}
+                    onChange={setFavoriteFilter}
+                />
+                <FilterPopover
+                    label={t("table.filter-category")}
+                    icon={Folder}
+                    value={categoryFilter}
+                    options={[
+                        { value: "all", label: t("table.all-categories") },
+                        ...categories.map((category) => ({ value: category.$id, label: category.name })),
+                    ]}
+                    onChange={setCategoryFilter}
+                />
             </div>
             <div className="overflow-x-auto rounded-xl border border-border bg-background">
                 <table className="w-full min-w-[1000px] border-collapse text-left">
@@ -117,11 +192,20 @@ const PagesTableView = ({ pages, initialStatusFilter = "all", onSelectPage }: Pa
                             <tr key={page.id} className="group cursor-pointer transition-colors hover:bg-muted/50" onClick={() => onSelectPage(page.id)}>
                                 <td className="max-w-[260px] px-3 py-3">
                                     <div className="flex items-center gap-2.5">
-                                        <CategoryMark category={page.category} label="" />
+                                        <DocumentIcon documentType={getDocumentType(page)} />
                                         <span className="truncate text-[11px] font-semibold text-foreground">{page.title}</span>
                                     </div>
                                 </td>
-                                <td className="px-3 py-3"><CategoryMark category={page.category} label={t(`categories.${page.category}`)} chip /></td>
+                                <td className="px-3 py-3">
+                                    {(() => {
+                                        const category = categories.find((item) => item.$id === page.categoryId);
+                                        return category ? (
+                                            <span className="rounded-full border border-border bg-muted/70 px-2 py-1 text-[9px] font-semibold text-foreground">{category.name}</span>
+                                        ) : (
+                                            <span className="text-[10px] text-muted-foreground">—</span>
+                                        );
+                                    })()}
+                                </td>
                                 <td className="px-3 py-3 text-[10px] text-muted-foreground">{page.responsible ?? "—"}</td>
                                 <td className="px-3 py-3">
                                     <span className={`rounded-full px-2 py-1 text-[9px] font-semibold ${page.status === "published" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : page.status === "review" ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : "bg-muted text-muted-foreground"}`}>

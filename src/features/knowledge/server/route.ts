@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { ID, Query } from "node-appwrite";
-import { DATABASE_ID, PAGES_CATEGORIES_ID, PAGES_ID } from "@/config";
+import { DATABASE_ID, PAGES_CATEGORIES_ID, PAGES_ID, PAGES_MEMBERS_ID } from "@/config";
 import { getActiveContext } from "@/features/team/server/utils";
 import { sessionMiddleware, demoGuard } from "@/lib/session-middleware";
 import {
@@ -10,7 +10,7 @@ import {
     createKnowledgeCategorySchema,
     updateKnowledgeCategorySchema,
 } from "../schemas";
-import type { KnowledgePageCategoryDocument, KnowledgePageDocument } from "../types";
+import type { KnowledgePageCategoryDocument, KnowledgePageDocument, KnowledgePageMemberDocument } from "../types";
 
 const app = new Hono()
     .get(
@@ -253,6 +253,27 @@ const app = new Hono()
                 [
                     Query.equal("teamId", context.org.appwriteTeamId),
                     Query.orderAsc("name"),
+                    Query.limit(500),
+                ],
+            );
+
+            return ctx.json({ data: { documents: result.documents, total: result.total } });
+        },
+    )
+    .get(
+        "/members",
+        sessionMiddleware,
+        async (ctx) => {
+            const user = ctx.get("user");
+            const databases = ctx.get("databases");
+            const context = await getActiveContext(user, ctx.get("activeOrgId"));
+            if (!context) return ctx.json({ error: "No active organization" }, 400);
+
+            const result = await databases.listDocuments<KnowledgePageMemberDocument>(
+                DATABASE_ID,
+                PAGES_MEMBERS_ID,
+                [
+                    Query.equal("teamId", context.org.appwriteTeamId),
                     Query.limit(500),
                 ],
             );

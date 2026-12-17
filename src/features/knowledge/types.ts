@@ -8,6 +8,13 @@ export interface KnowledgePageCategoryDocument extends Models.Document {
     metadata: string | null;
 }
 
+export interface KnowledgePageMemberDocument extends Models.Document {
+    teamId: string;
+    name?: string;
+    userId?: string;
+    email?: string;
+}
+
 export interface KnowledgePageDocument extends Models.Document {
     teamId: string;
     parentId: string | null;
