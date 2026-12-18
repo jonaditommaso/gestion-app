@@ -68,28 +68,48 @@ const parsePageContent = (content: string): EditorBlock[] => {
     return [{ id: "page-content", type: "paragraph", text: content }];
 };
 
-const toKnowledgePage = (document: KnowledgePageDocument, author: string): KnowledgePage => ({
-    id: document.$id,
-    isPersisted: true,
-    categoryId: document.categoryId,
-    documentType: "blank",
-    title: document.title,
-    category: "guides",
-    updated: "today",
-    author,
-    status: document.status === "PUBLISHED" ? "published" : document.status === "REVIEW" ? "review" : "draft",
-    tags: [],
-    parentId: document.parentId ?? undefined,
-    favorite: document.isFeatured,
-    needsReview: document.status === "REVIEW",
-    blocks: parsePageContent(document.content),
-    linkedTaskIds: document.tasksIds ?? [],
-    backlinks: [],
-    comments: [],
-    versions: [],
-    followed: false,
-    archived: document.isArchived,
-});
+const toKnowledgePage = (document: KnowledgePageDocument, author: string): KnowledgePage => {
+    const blocks = parsePageContent(document.content);
+    const isLegacyMeetingTemplate = blocks.length >= 5
+        && blocks[0]?.type === "h2"
+        && blocks[1]?.type === "paragraph"
+        && blocks[2]?.type === "h2"
+        && blocks[3]?.type === "checklist"
+        && blocks[4]?.type === "h2";
+    const isMeetingTemplateWithTopics = blocks.length >= 9
+        && blocks[0]?.type === "h2"
+        && blocks[1]?.type === "paragraph"
+        && blocks[2]?.type === "h2"
+        && blocks[3]?.type === "bulletedList"
+        && blocks[5]?.type === "h2"
+        && blocks[6]?.type === "paragraph"
+        && blocks[7]?.type === "h2"
+        && blocks[8]?.type === "checklist";
+    const isMeetingTemplate = isLegacyMeetingTemplate || isMeetingTemplateWithTopics;
+
+    return {
+        id: document.$id,
+        isPersisted: true,
+        categoryId: document.categoryId,
+        documentType: isMeetingTemplate ? "meeting" : "blank",
+        title: document.title,
+        category: isMeetingTemplate ? "templates" : "guides",
+        updated: "today",
+        author,
+        status: document.status === "PUBLISHED" ? "published" : document.status === "REVIEW" ? "review" : "draft",
+        tags: [],
+        parentId: document.parentId ?? undefined,
+        favorite: document.isFeatured,
+        needsReview: document.status === "REVIEW",
+        blocks,
+        linkedTaskIds: document.tasksIds ?? [],
+        backlinks: [],
+        comments: [],
+        versions: [],
+        followed: false,
+        archived: document.isArchived,
+    };
+};
 
 const KnowledgeView = () => {
     const t = useTranslations("landing.docs.knowledge");
@@ -415,9 +435,19 @@ const KnowledgeView = () => {
             meeting: [
                 { id: `block-${Date.now()}-1`, type: "h2", text: t("templates.defaults.meeting.objective") },
                 { id: `block-${Date.now()}-2`, type: "paragraph", text: "" },
-                { id: `block-${Date.now()}-3`, type: "h2", text: t("templates.defaults.meeting.decisions") },
-                { id: `block-${Date.now()}-4`, type: "checklist", text: "" },
-                { id: `block-${Date.now()}-5`, type: "h2", text: t("templates.defaults.meeting.nextSteps") },
+                { id: `block-${Date.now()}-3`, type: "h2", text: t("templates.defaults.meeting.topics") },
+                {
+                    id: `block-${Date.now()}-4`,
+                    type: "bulletedList",
+                    text: t("templates.defaults.meeting.topic"),
+                    children: [
+                        { id: `block-${Date.now()}-4-1`, type: "bulletedList", text: t("templates.defaults.meeting.topicNotes") },
+                    ],
+                },
+                { id: `block-${Date.now()}-5`, type: "h2", text: t("templates.defaults.meeting.decisions") },
+                { id: `block-${Date.now()}-6`, type: "paragraph", text: "" },
+                { id: `block-${Date.now()}-7`, type: "h2", text: t("templates.defaults.meeting.nextSteps") },
+                { id: `block-${Date.now()}-8`, type: "checklist", text: "" },
             ],
             project: [
                 { id: `block-${Date.now()}-1`, type: "paragraph", text: t("templates.defaults.project.intro") },
@@ -463,11 +493,7 @@ const KnowledgeView = () => {
 
         const draftId = crypto.randomUUID();
         const newDraft = createKnowledgeDraft(
-            draftId,
-            page.title,
-            page.blocks,
-            page.category,
-            categoryId,
+            { ...page, id: draftId },
         );
         draftRef.current = newDraft;
         setDraft(newDraft);

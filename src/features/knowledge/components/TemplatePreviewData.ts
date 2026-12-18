@@ -7,6 +7,7 @@ export type TemplatePreviewSection =
     | { type: "fields"; fields: string[] }
     | { type: "heading"; width: "full" | "wide" | "medium" }
     | { type: "lines"; lines: number }
+    | { type: "bullets"; items: number }
     | { type: "checklist"; items: number }
     | { type: "board"; columns: number };
 
@@ -43,9 +44,11 @@ export const templatePreviewConfigs: Record<KnowledgeTemplate, TemplatePreviewCo
             { type: "heading", width: "medium" },
             { type: "lines", lines: 2 },
             { type: "heading", width: "medium" },
-            { type: "checklist", items: 2 },
-            { type: "heading", width: "wide" },
+            { type: "bullets", items: 2 },
+            { type: "heading", width: "medium" },
             { type: "lines", lines: 1 },
+            { type: "heading", width: "wide" },
+            { type: "checklist", items: 2 },
         ],
     },
     guide: {

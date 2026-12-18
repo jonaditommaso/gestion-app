@@ -1091,7 +1091,10 @@
                         },
                         "meeting": {
                             "objective": "Objetivo",
-                            "decisions": "Acuerdos",
+                            "topics": "Temas tratados",
+                            "topic": "Tema 1",
+                            "topicNotes": "Notas y puntos relevantes.",
+                            "decisions": "Acuerdos y decisiones",
                             "nextSteps": "Próximos pasos"
                         },
                         "project": {
@@ -1104,6 +1107,23 @@
                             "decision": "Decisión"
                         }
                     }
+                },
+                "participants": {
+                    "title": "Participantes",
+                    "no-members": "Todavía no hay miembros en GestioPedia.",
+                    "add": "Agregar participante",
+                    "modal-title": "Agregar participantes",
+                    "modal-description": "Seleccioná los miembros que participaron en esta reunión.",
+                    "add-selected": "Agregar seleccionados",
+                    "cancel": "Cancelar",
+                    "all-added": "Todos los miembros ya fueron agregados.",
+                    "remove": "Eliminar a {name}",
+                    "assign": "Asignar participantes como responsables",
+                    "added": "Participantes agregados.",
+                    "add-error": "No se pudieron agregar los participantes.",
+                    "remove-error": "No se pudo eliminar el participante.",
+                    "assigned": "Participantes asignados como responsables.",
+                    "assign-error": "No se pudieron asignar los participantes."
                 },
                 "connected": {
                     "title": "Conectado",

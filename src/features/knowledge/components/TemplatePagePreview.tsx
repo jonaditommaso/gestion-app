@@ -94,6 +94,19 @@ const PreviewSection = ({
         );
     }
 
+    if (section.type === "bullets") {
+        return (
+            <div className="mb-3 space-y-2">
+                {Array.from({ length: section.items }, (_, index) => (
+                    <div key={index} className="flex items-start gap-2">
+                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground/60" />
+                        <SkeletonLine width={index === section.items - 1 ? "medium" : "wide"} />
+                    </div>
+                ))}
+            </div>
+        );
+    }
+
     if (section.type === "checklist") {
         return (
             <div className="mb-3 space-y-2">

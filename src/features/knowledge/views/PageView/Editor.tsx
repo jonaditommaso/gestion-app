@@ -174,27 +174,68 @@ const escapeHtml = (value: string) => value
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const blocksToHtml = (blocks: EditorBlock[]) => blocks.map((block) => {
-    const text = escapeHtml(block.text ?? "");
-    if (block.type === "h2") return `<h2>${text}</h2>`;
-    if (block.type === "h3") return `<h3>${text}</h3>`;
-    if (block.type === "bulletedList") return `<ul><li><p>${text}</p></li></ul>`;
-    if (block.type === "numberedList") return `<ol><li><p>${text}</p></li></ol>`;
-    if (block.type === "checklist") return `<ul data-type="taskList"><li data-type="taskItem" data-checked="${block.checked ? "true" : "false"}"><label><input type="checkbox"${block.checked ? " checked" : ""}><span></span></label><div><p>${text}</p></div></li></ul>`;
-    if (block.type === "quote") return `<blockquote><p>${text}</p></blockquote>`;
-    if (block.type === "code") return `<pre><code>${text}</code></pre>`;
-    if (block.type === "divider") return "<hr>";
-    if (block.type === "table") return "<table><tbody><tr><th><p>Proyecto</p></th><th><p>Responsable</p></th><th><p>Estado</p></th></tr><tr><td><p>Proyecto actual</p></td><td><p>Equipo</p></td><td><p>En curso</p></td></tr></tbody></table>";
-    if (block.type === "image") return "<img src=\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='360'%3E%3Crect width='100%25' height='100%25' fill='%23eef3eb'/%3E%3Cpath d='M0 290L260 120L430 250L610 90L960 320V360H0Z' fill='%23bfd0ba'/%3E%3C/svg%3E\">";
-    if (block.type === "link") return `<p><a href="${text || "https://"}">${text || "https://"}</a></p>`;
-    if (block.type === "task") return `<div data-mock-block="task" data-text="${text}">${text}</div>`;
-    if (block.type === "kanban") return `<div data-mock-block="kanban" data-text="${text}">${text}</div>`;
-    if (block.type === "callout") {
-        const [tone, ...rest] = (block.text ?? "info").split(" · ");
-        return `<div data-mock-block="callout" data-tone="${escapeHtml(tone)}" data-text="${escapeHtml(rest.join(" · "))}">${escapeHtml(rest.join(" · "))}</div>`;
+const bulletChildrenToHtml = (block: EditorBlock): string => {
+    const children = block.children ?? [];
+    if (children.length === 0) return "";
+
+    const nestedBullets = children.filter((child) => child.type === "bulletedList");
+    const otherChildren = children.filter((child) => child.type !== "bulletedList");
+    const nestedListHtml = nestedBullets.length > 0
+        ? `<ul>${nestedBullets.map((child) => `<li><p>${escapeHtml(child.text ?? "")}</p>${bulletChildrenToHtml(child)}</li>`).join("")}</ul>`
+        : "";
+    const otherHtml = otherChildren.map((child) => {
+        const text = escapeHtml(child.text ?? "");
+        if (child.type === "h2") return `<h2>${text}</h2>`;
+        if (child.type === "h3") return `<h3>${text}</h3>`;
+        if (child.type === "quote") return `<blockquote><p>${text}</p></blockquote>`;
+        if (child.type === "code") return `<pre><code>${text}</code></pre>`;
+        if (child.type === "image") return `<img src="${text}">`;
+        if (child.type === "link") return `<p><a href="${text || "https://"}">${text || "https://"}</a></p>`;
+        if (child.type === "divider") return "<hr>";
+        return `<p>${text}</p>`;
+    }).join("");
+
+    return nestedListHtml + otherHtml;
+};
+
+const blocksToHtml = (blocks: EditorBlock[]) => {
+    const html: string[] = [];
+
+    for (let index = 0; index < blocks.length; index += 1) {
+        const block = blocks[index];
+        const text = escapeHtml(block.text ?? "");
+
+        if (block.type === "checklist") {
+            const items: string[] = [];
+            while (index < blocks.length && blocks[index].type === "checklist") {
+                const item = blocks[index];
+                items.push(`<li data-type="taskItem" data-checked="${item.checked ? "true" : "false"}"><label contenteditable="false"><input type="checkbox"${item.checked ? " checked" : ""}></label><div contenteditable="true"><p>${escapeHtml(item.text ?? "")}</p></div></li>`);
+                index += 1;
+            }
+            index -= 1;
+            html.push(`<ul data-type="taskList">${items.join("")}</ul>`);
+            continue;
+        }
+        if (block.type === "h2") html.push(`<h2>${text}</h2>`);
+        else if (block.type === "h3") html.push(`<h3>${text}</h3>`);
+        else if (block.type === "bulletedList") html.push(`<ul><li><p>${text}</p>${bulletChildrenToHtml(block)}</li></ul>`);
+        else if (block.type === "numberedList") html.push(`<ol><li><p>${text}</p></li></ol>`);
+        else if (block.type === "quote") html.push(`<blockquote><p>${text}</p></blockquote>`);
+        else if (block.type === "code") html.push(`<pre><code>${text}</code></pre>`);
+        else if (block.type === "divider") html.push("<hr>");
+        else if (block.type === "table") html.push("<table><tbody><tr><th><p>Proyecto</p></th><th><p>Responsable</p></th><th><p>Estado</p></th></tr><tr><td><p>Proyecto actual</p></td><td><p>Equipo</p></td><td><p>En curso</p></td></tr></tbody></table>");
+        else if (block.type === "image") html.push("<img src=\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='360'%3E%3Crect width='100%25' height='100%25' fill='%23eef3eb'/%3E%3Cpath d='M0 290L260 120L430 250L610 90L960 320V360H0Z' fill='%23bfd0ba'/%3E%3C/svg%3E\">");
+        else if (block.type === "link") html.push(`<p><a href="${text || "https://"}">${text || "https://"}</a></p>`);
+        else if (block.type === "task") html.push(`<div data-mock-block="task" data-text="${text}">${text}</div>`);
+        else if (block.type === "kanban") html.push(`<div data-mock-block="kanban" data-text="${text}">${text}</div>`);
+        else if (block.type === "callout") {
+            const [tone, ...rest] = (block.text ?? "info").split(" · ");
+            html.push(`<div data-mock-block="callout" data-tone="${escapeHtml(tone)}" data-text="${escapeHtml(rest.join(" · "))}">${escapeHtml(rest.join(" · "))}</div>`);
+        } else html.push(`<p>${text}</p>`);
     }
-    return `<p>${text}</p>`;
-}).join("");
+
+    return html.join("");
+};
 
 const htmlToBlocks = (html: string): EditorBlock[] => {
     const container = document.createElement("div");
@@ -203,6 +244,54 @@ const htmlToBlocks = (html: string): EditorBlock[] => {
     const add = (type: EditorBlock["type"], text = "", checked?: boolean) => {
         blocks.push({ id: `block-${Date.now()}-${blocks.length}`, type, text, ...(checked === undefined ? {} : { checked }) });
     };
+    const readNestedBulletChildren = (list: HTMLElement): EditorBlock[] => (
+        Array.from(list.children).filter((child) => child instanceof HTMLElement && child.matches("li")).map((item, itemPosition) => {
+            const listItem = item as HTMLElement;
+            const nestedBlock: EditorBlock = {
+                id: `block-${Date.now()}-${blocks.length}-${itemPosition}`,
+                type: "bulletedList",
+                text: Array.from(listItem.children)
+                    .filter((child) => child.matches("p"))
+                    .map((child) => child.textContent ?? "")
+                    .join("\n"),
+                children: [],
+            };
+            const nestedChildren: EditorBlock[] = [];
+
+            listItem.querySelectorAll(":scope > ul, :scope > ol").forEach((nestedList) => {
+                if (!(nestedList instanceof HTMLElement)) return;
+                nestedChildren.push(...readNestedBulletChildren(nestedList));
+            });
+
+            listItem.querySelectorAll(":scope > p").forEach((paragraph, index) => {
+                if (index === 0) return;
+                nestedChildren.push({
+                    id: `block-${Date.now()}-${blocks.length}-${nestedChildren.length}`,
+                    type: "paragraph",
+                    text: paragraph.textContent ?? "",
+                });
+            });
+
+            listItem.querySelectorAll(":scope > img").forEach((image) => {
+                nestedChildren.push({
+                    id: `block-${Date.now()}-${blocks.length}-${nestedChildren.length}`,
+                    type: "image",
+                    text: image.getAttribute("src") ?? "",
+                });
+            });
+
+            listItem.querySelectorAll(":scope > blockquote").forEach((quote) => {
+                nestedChildren.push({
+                    id: `block-${Date.now()}-${blocks.length}-${nestedChildren.length}`,
+                    type: "quote",
+                    text: quote.textContent ?? "",
+                });
+            });
+
+            nestedBlock.children = nestedChildren.length > 0 ? nestedChildren : undefined;
+            return nestedBlock;
+        })
+    );
 
     container.childNodes.forEach((node) => {
         if (!(node instanceof HTMLElement)) return;
@@ -221,7 +310,7 @@ const htmlToBlocks = (html: string): EditorBlock[] => {
         } else if (node.matches("ul[data-type='taskList']")) {
             node.querySelectorAll("li").forEach((item) => add("checklist", item.textContent ?? "", item.dataset.checked === "true"));
         } else if (node.matches("ul")) {
-            node.querySelectorAll("li").forEach((item) => add("bulletedList", item.textContent ?? ""));
+            readNestedBulletChildren(node).forEach((item) => blocks.push(item));
         } else if (node.matches("ol")) {
             node.querySelectorAll("li").forEach((item) => add("numberedList", item.textContent ?? ""));
         } else add("paragraph", node.textContent ?? "");
@@ -330,6 +419,15 @@ const Editor = ({ page, onBlocksChange }: EditorProps) => {
                 .knowledge-editor-content h2 { margin: 1.45em 0 0.55em; font-size: 24px; line-height: 1.35; font-weight: 650; letter-spacing: -0.025em; }
                 .knowledge-editor-content h3 { margin: 1.25em 0 0.45em; font-size: 18px; line-height: 1.4; font-weight: 650; }
                 .knowledge-editor-content ul, .knowledge-editor-content ol { padding-left: 1.35em; margin: 0.65em 0 1em; }
+                .knowledge-editor-content ul:not([data-type='taskList']) { list-style-type: disc; }
+                .knowledge-editor-content ul:not([data-type='taskList']) ul { list-style-type: circle; }
+                .knowledge-editor-content ul:not([data-type='taskList']) ul ul { list-style-type: square; }
+                .knowledge-editor-content ul[data-type='taskList'] { list-style: none; padding-left: 0; }
+                .knowledge-editor-content li[data-type='taskItem'] { display: grid; grid-template-columns: 1.15em minmax(0, 1fr); align-items: start; column-gap: 0.55em; list-style: none; min-height: 1.7em; }
+                .knowledge-editor-content li[data-type='taskItem'] > label { display: flex; align-items: center; justify-content: flex-start; width: 1.15em; height: 1.7em; margin: 0; user-select: none; }
+                .knowledge-editor-content li[data-type='taskItem'] > label input { width: 0.95em; height: 0.95em; margin: 0; cursor: pointer; }
+                .knowledge-editor-content li[data-type='taskItem'] > div { min-width: 0; width: 100%; cursor: text; }
+                .knowledge-editor-content li[data-type='taskItem'] > div > p { min-height: 1.7em; margin: 0; width: 100%; cursor: text; }
                 .knowledge-editor-content blockquote { border-left: 3px solid hsl(var(--border)); padding-left: 1em; color: hsl(var(--muted-foreground)); font-style: italic; }
                 .knowledge-editor-content pre { border-radius: 12px; background: #1d3025; color: #e7f1e5; padding: 1em; overflow-x: auto; }
                 .knowledge-editor-content table { width: 100%; border-collapse: collapse; margin: 1em 0; }

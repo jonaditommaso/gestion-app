@@ -58,6 +58,7 @@ export type EditorBlock = {
     text?: string;
     checked?: boolean;
     task?: Task;
+    children?: EditorBlock[];
 };
 
 export type KnowledgePage = {

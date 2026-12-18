@@ -1091,7 +1091,10 @@
                         },
                         "meeting": {
                             "objective": "Objective",
-                            "decisions": "Decisions",
+                            "topics": "Topics discussed",
+                            "topic": "Topic 1",
+                            "topicNotes": "Notes and relevant points.",
+                            "decisions": "Agreements and decisions",
                             "nextSteps": "Next steps"
                         },
                         "project": {
@@ -1104,6 +1107,23 @@
                             "decision": "Decision"
                         }
                     }
+                },
+                "participants": {
+                    "title": "Participants",
+                    "no-members": "There are no members in GestioPedia yet.",
+                    "add": "Add participant",
+                    "modal-title": "Add participants",
+                    "modal-description": "Select the members who attended this meeting.",
+                    "add-selected": "Add selected",
+                    "cancel": "Cancel",
+                    "all-added": "All members have already been added.",
+                    "remove": "Remove {name}",
+                    "assign": "Assign participants as responsible",
+                    "added": "Participants added.",
+                    "add-error": "Participants could not be added.",
+                    "remove-error": "Participant could not be removed.",
+                    "assigned": "Participants assigned as responsible.",
+                    "assign-error": "Participants could not be assigned."
                 },
                 "connected": {
                     "title": "Connected",

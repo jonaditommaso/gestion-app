@@ -47,3 +47,10 @@ export const addKnowledgePageMembersSchema = z.object({
 export const updateKnowledgePageMemberSchema = z.object({
     role: z.enum(["OWNER", "EDITOR", "VIEWER"]),
 });
+
+export const addKnowledgePageParticipantsSchema = z.object({
+    participants: z.array(z.object({
+        memberId: z.string().trim().min(1),
+        name: z.string().trim().min(1),
+    })).min(1),
+});

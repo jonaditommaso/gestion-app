@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { ID, Query, Databases } from "node-appwrite";
-import { DATABASE_ID, MEMBERSHIPS_ID, PAGES_CATEGORIES_ID, PAGES_ID, PAGES_MEMBERS_ID, ROLES_PERMISSIONS_ID } from "@/config";
+import { DATABASE_ID, MEMBERSHIPS_ID, PAGES_ASSIGNEES_ID, PAGES_CATEGORIES_ID, PAGES_ID, PAGES_MEMBERS_ID, PAGES_PARTICIPANTS_ID, ROLES_PERMISSIONS_ID } from "@/config";
 import { getActiveContext } from "@/features/team/server/utils";
 import { sessionMiddleware, demoGuard } from "@/lib/session-middleware";
 import {
@@ -11,8 +11,9 @@ import {
     updateKnowledgeCategorySchema,
     addKnowledgePageMembersSchema,
     updateKnowledgePageMemberSchema,
+    addKnowledgePageParticipantsSchema,
 } from "../schemas";
-import type { KnowledgePageCategoryDocument, KnowledgePageDocument, KnowledgePageMemberDocument } from "../types";
+import type { KnowledgePageCategoryDocument, KnowledgePageDocument, KnowledgePageMemberDocument, KnowledgePageParticipantDocument, KnowledgePageAssigneeDocument } from "../types";
 import { DEFAULT_ROLE_PERMISSIONS, PERMISSIONS, type RoleType } from "@/features/roles/constants";
 import type { Membership } from "@/features/team/types";
 
@@ -439,6 +440,155 @@ const app = new Hono()
                 { role },
             );
             return ctx.json({ data: updated });
+        },
+    )
+    .get(
+        "/pages/:pageId/participants",
+        sessionMiddleware,
+        async (ctx) => {
+            const user = ctx.get("user");
+            const databases = ctx.get("databases");
+            const context = await getActiveContext(user, ctx.get("activeOrgId"));
+            if (!context) return ctx.json({ error: "No active organization" }, 400);
+
+            const { pageId } = ctx.req.param();
+            const result = await databases.listDocuments<KnowledgePageParticipantDocument>(
+                DATABASE_ID,
+                PAGES_PARTICIPANTS_ID,
+                [
+                    Query.equal("teamId", context.org.appwriteTeamId),
+                    Query.equal("pageId", pageId),
+                    Query.limit(500),
+                ],
+            );
+            return ctx.json({ data: { documents: result.documents, total: result.total } });
+        },
+    )
+    .post(
+        "/pages/:pageId/participants",
+        sessionMiddleware,
+        demoGuard,
+        zValidator("json", addKnowledgePageParticipantsSchema),
+        async (ctx) => {
+            const user = ctx.get("user");
+            const databases = ctx.get("databases");
+            const context = await getActiveContext(user, ctx.get("activeOrgId"));
+            if (!context) return ctx.json({ error: "No active organization" }, 400);
+
+            const { pageId } = ctx.req.param();
+            const { participants } = ctx.req.valid("json");
+            const created = await Promise.all(participants.map(async (participant) => {
+                const existing = await databases.listDocuments<KnowledgePageParticipantDocument>(
+                    DATABASE_ID,
+                    PAGES_PARTICIPANTS_ID,
+                    [
+                        Query.equal("teamId", context.org.appwriteTeamId),
+                        Query.equal("pageId", pageId),
+                        Query.equal("memberId", participant.memberId),
+                        Query.limit(1),
+                    ],
+                );
+                if (existing.documents[0]) return existing.documents[0];
+                return databases.createDocument<KnowledgePageParticipantDocument>(
+                    DATABASE_ID,
+                    PAGES_PARTICIPANTS_ID,
+                    ID.unique(),
+                    {
+                        pageId,
+                        memberId: participant.memberId,
+                        teamId: context.org.appwriteTeamId,
+                        name: participant.name,
+                    },
+                );
+            }));
+            return ctx.json({ data: { documents: created } }, 201);
+        },
+    )
+    .delete(
+        "/pages/:pageId/participants/:participantId",
+        sessionMiddleware,
+        demoGuard,
+        async (ctx) => {
+            const user = ctx.get("user");
+            const databases = ctx.get("databases");
+            const context = await getActiveContext(user, ctx.get("activeOrgId"));
+            if (!context) return ctx.json({ error: "No active organization" }, 400);
+
+            const { pageId, participantId } = ctx.req.param();
+            const existing = await databases.listDocuments<KnowledgePageParticipantDocument>(
+                DATABASE_ID,
+                PAGES_PARTICIPANTS_ID,
+                [
+                    Query.equal("$id", participantId),
+                    Query.equal("teamId", context.org.appwriteTeamId),
+                    Query.equal("pageId", pageId),
+                    Query.limit(1),
+                ],
+            );
+            if (!existing.documents[0]) return ctx.json({ error: "Participant not found" }, 404);
+            await databases.deleteDocument(DATABASE_ID, PAGES_PARTICIPANTS_ID, participantId);
+            const assignees = await databases.listDocuments<KnowledgePageAssigneeDocument>(
+                DATABASE_ID,
+                PAGES_ASSIGNEES_ID,
+                [
+                    Query.equal("teamId", context.org.appwriteTeamId),
+                    Query.equal("pageId", pageId),
+                    Query.equal("memberId", existing.documents[0].memberId),
+                    Query.limit(500),
+                ],
+            );
+            await Promise.all(assignees.documents.map((assignee) =>
+                databases.deleteDocument(DATABASE_ID, PAGES_ASSIGNEES_ID, assignee.$id),
+            ));
+            return ctx.json({ data: { $id: participantId } });
+        },
+    )
+    .post(
+        "/pages/:pageId/participants/assign",
+        sessionMiddleware,
+        demoGuard,
+        async (ctx) => {
+            const user = ctx.get("user");
+            const databases = ctx.get("databases");
+            const context = await getActiveContext(user, ctx.get("activeOrgId"));
+            if (!context) return ctx.json({ error: "No active organization" }, 400);
+
+            const { pageId } = ctx.req.param();
+            const participants = await databases.listDocuments<KnowledgePageParticipantDocument>(
+                DATABASE_ID,
+                PAGES_PARTICIPANTS_ID,
+                [
+                    Query.equal("teamId", context.org.appwriteTeamId),
+                    Query.equal("pageId", pageId),
+                    Query.limit(500),
+                ],
+            );
+
+            const created = await Promise.all(participants.documents.map(async (participant) => {
+                const existing = await databases.listDocuments<KnowledgePageAssigneeDocument>(
+                    DATABASE_ID,
+                    PAGES_ASSIGNEES_ID,
+                    [
+                        Query.equal("teamId", context.org.appwriteTeamId),
+                        Query.equal("pageId", pageId),
+                        Query.equal("memberId", participant.memberId),
+                        Query.limit(1),
+                    ],
+                );
+                if (existing.documents[0]) return existing.documents[0];
+                return databases.createDocument<KnowledgePageAssigneeDocument>(
+                    DATABASE_ID,
+                    PAGES_ASSIGNEES_ID,
+                    ID.unique(),
+                    {
+                        pageId,
+                        memberId: participant.memberId,
+                        teamId: context.org.appwriteTeamId,
+                        name: participant.name,
+                    },
+                );
+            }));
+            return ctx.json({ data: { documents: created } }, 201);
         },
     )
     .post(

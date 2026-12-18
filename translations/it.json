@@ -1099,7 +1099,10 @@
                         },
                         "meeting": {
                             "objective": "Obiettivo",
-                            "decisions": "Decisioni",
+                            "topics": "Argomenti discussi",
+                            "topic": "Argomento 1",
+                            "topicNotes": "Note e punti rilevanti.",
+                            "decisions": "Accordi e decisioni",
                             "nextSteps": "Prossimi passi"
                         },
                         "project": {
@@ -1112,6 +1115,23 @@
                             "decision": "Decisione"
                         }
                     }
+                },
+                "participants": {
+                    "title": "Partecipanti",
+                    "no-members": "Non ci sono ancora membri in GestioPedia.",
+                    "add": "Aggiungi partecipante",
+                    "modal-title": "Aggiungi partecipanti",
+                    "modal-description": "Seleziona i membri che hanno partecipato a questa riunione.",
+                    "add-selected": "Aggiungi selezionati",
+                    "cancel": "Annulla",
+                    "all-added": "Tutti i membri sono già stati aggiunti.",
+                    "remove": "Rimuovi {name}",
+                    "assign": "Assegna i partecipanti come responsabili",
+                    "added": "Partecipanti aggiunti.",
+                    "add-error": "Impossibile aggiungere i partecipanti.",
+                    "remove-error": "Impossibile rimuovere il partecipante.",
+                    "assigned": "Partecipanti assegnati come responsabili.",
+                    "assign-error": "Impossibile assegnare i partecipanti."
                 },
                 "connected": {
                     "title": "Collegato",

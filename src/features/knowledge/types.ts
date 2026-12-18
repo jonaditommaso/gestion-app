@@ -18,6 +18,20 @@ export interface KnowledgePageMemberDocument extends Models.Document {
     avatarId: string | null;
 }
 
+export interface KnowledgePageParticipantDocument extends Models.Document {
+    pageId: string;
+    memberId: string;
+    teamId: string;
+    name: string;
+}
+
+export interface KnowledgePageAssigneeDocument extends Models.Document {
+    pageId: string;
+    memberId: string;
+    teamId: string;
+    name: string;
+}
+
 export interface KnowledgePageDocument extends Models.Document {
     teamId: string;
     parentId: string | null;

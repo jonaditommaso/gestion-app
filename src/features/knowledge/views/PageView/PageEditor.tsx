@@ -4,6 +4,7 @@ import { LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { EditorBlock, KnowledgePage } from "../../mocks/knowledgeData";
 import Editor from "./Editor";
+import MeetingParticipants from "../../components/MeetingParticipants";
 
 type PageEditorProps = {
     page: KnowledgePage;
@@ -39,6 +40,7 @@ const PageEditor = ({
                     className="w-full border-0 bg-transparent p-0 text-[36px] font-semibold leading-tight tracking-[-0.045em] text-foreground outline-none placeholder:text-muted-foreground focus:ring-0"
                 />
             </div>
+            {page.documentType === "meeting" && <MeetingParticipants page={page} />}
             <Editor key={page.id} page={page} onBlocksChange={onBlocksChange} />
         </article>
     );
