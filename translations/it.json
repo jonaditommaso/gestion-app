@@ -1110,8 +1110,27 @@
                             "nextSteps": "Prossimi passi"
                         },
                         "project": {
-                            "intro": "Il contesto e le attività del progetto, in un unico posto.",
-                            "name": "Nuovo progetto"
+                            "intro": "Definisci gli obiettivi, l'ambito e i principali traguardi del progetto. Centralizza pianificazione e attività correlate in un unico posto.",
+                            "name": "Nuovo progetto",
+                            "context": "Contesto",
+                            "contextPrompt": "Perché nasce questo progetto? Quale problema vuole risolvere?",
+                            "objectives": "Obiettivi",
+                            "objectivesPrompt": "Cosa si intende ottenere. Elenco degli obiettivi.",
+                            "scope": "Ambito",
+                            "included": "Incluso",
+                            "includedText": "Cosa comprende il progetto.",
+                            "outOfScope": "Fuori ambito",
+                            "outOfScopeText": "Cosa è escluso.",
+                            "milestones": "Traguardi",
+                            "milestonesPrompt": "Principali fasi e consegne, preferibilmente con date previste.",
+                            "relatedTasks": "Attività correlate",
+                            "linkedTasksText": "0 attività",
+                            "noLinkedTasks": "Non ci sono ancora attività collegate",
+                            "linkedTasksDescription": "Organizza il lavoro del progetto collegando attività esistenti o creandone di nuove.",
+                            "createTask": "Crea attività",
+                            "linkExistingTask": "Collega esistente",
+                            "risks": "Rischi e dipendenze",
+                            "risksPrompt": "Possibili ostacoli, rischi e dipendenze esterne."
                         },
                         "proposal": {
                             "context": "Contesto",

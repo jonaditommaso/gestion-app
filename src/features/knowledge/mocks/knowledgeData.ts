@@ -43,6 +43,7 @@ export type BlockType =
     | "link"
     | "task"
     | "kanban"
+    | "linkedTasks"
     | "callout"
     | "toggle"
     | "columns"
@@ -59,6 +60,11 @@ export type EditorBlock = {
     checked?: boolean;
     task?: Task;
     children?: EditorBlock[];
+    title?: string;
+    emptyTitle?: string;
+    description?: string;
+    createLabel?: string;
+    linkLabel?: string;
 };
 
 export type KnowledgePage = {

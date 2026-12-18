@@ -455,7 +455,42 @@ const KnowledgeView = () => {
             ],
             project: [
                 { id: `block-${Date.now()}-1`, type: "paragraph", text: t("templates.defaults.project.intro") },
-                { id: `block-${Date.now()}-2`, type: "kanban" },
+                { id: `block-${Date.now()}-2`, type: "h2", text: t("templates.defaults.project.context") },
+                { id: `block-${Date.now()}-3`, type: "paragraph", text: t("templates.defaults.project.contextPrompt") },
+                { id: `block-${Date.now()}-4`, type: "h2", text: t("templates.defaults.project.objectives") },
+                { id: `block-${Date.now()}-5`, type: "paragraph", text: t("templates.defaults.project.objectivesPrompt") },
+                { id: `block-${Date.now()}-6`, type: "h2", text: t("templates.defaults.project.scope") },
+                {
+                    id: `block-${Date.now()}-7`,
+                    type: "bulletedList",
+                    text: t("templates.defaults.project.included"),
+                    children: [
+                        { id: `block-${Date.now()}-7-1`, type: "bulletedList", text: t("templates.defaults.project.includedText") },
+                    ],
+                },
+                {
+                    id: `block-${Date.now()}-8`,
+                    type: "bulletedList",
+                    text: t("templates.defaults.project.outOfScope"),
+                    children: [
+                        { id: `block-${Date.now()}-8-1`, type: "bulletedList", text: t("templates.defaults.project.outOfScopeText") },
+                    ],
+                },
+                { id: `block-${Date.now()}-9`, type: "h2", text: t("templates.defaults.project.milestones") },
+                { id: `block-${Date.now()}-10`, type: "paragraph", text: t("templates.defaults.project.milestonesPrompt") },
+                { id: `block-${Date.now()}-11`, type: "h2", text: t("templates.defaults.project.relatedTasks") },
+                {
+                    id: `block-${Date.now()}-12`,
+                    type: "linkedTasks",
+                    text: t("templates.defaults.project.linkedTasksText"),
+                    title: t("templates.defaults.project.relatedTasks"),
+                    emptyTitle: t("templates.defaults.project.noLinkedTasks"),
+                    description: t("templates.defaults.project.linkedTasksDescription"),
+                    createLabel: t("templates.defaults.project.createTask"),
+                    linkLabel: t("templates.defaults.project.linkExistingTask"),
+                },
+                { id: `block-${Date.now()}-13`, type: "h2", text: t("templates.defaults.project.risks") },
+                { id: `block-${Date.now()}-14`, type: "paragraph", text: t("templates.defaults.project.risksPrompt") },
             ],
             proposal: [
                 { id: `block-${Date.now()}-1`, type: "h2", text: t("templates.defaults.proposal.context") },

@@ -41,6 +41,11 @@ const MockBlock = Node.create({
             kind: { default: "task" },
             text: { default: "" },
             tone: { default: "info" },
+            title: { default: "" },
+            emptyTitle: { default: "" },
+            description: { default: "" },
+            createLabel: { default: "" },
+            linkLabel: { default: "" },
         };
     },
     parseHTML() {
@@ -52,6 +57,11 @@ const MockBlock = Node.create({
                     kind: node.dataset.mockBlock ?? "task",
                     text: node.dataset.text ?? node.textContent ?? "",
                     tone: node.dataset.tone ?? "info",
+                    title: node.dataset.title ?? "",
+                    emptyTitle: node.dataset.emptyTitle ?? "",
+                    description: node.dataset.description ?? "",
+                    createLabel: node.dataset.createLabel ?? "",
+                    linkLabel: node.dataset.linkLabel ?? "",
                 };
             },
         }];
@@ -60,6 +70,69 @@ const MockBlock = Node.create({
         const kind = String(HTMLAttributes.kind ?? "task");
         const text = String(HTMLAttributes.text ?? "");
         const tone = String(HTMLAttributes.tone ?? "info");
+        if (kind === "linkedTasks") {
+            const title = String(HTMLAttributes.title ?? "");
+            const emptyTitle = String(HTMLAttributes.emptyTitle ?? "");
+            const description = String(HTMLAttributes.description ?? "");
+            const createLabel = String(HTMLAttributes.createLabel ?? "");
+            const linkLabel = String(HTMLAttributes.linkLabel ?? "");
+            return ["div", mergeAttributes(HTMLAttributes, {
+                "data-mock-block": kind,
+                "data-text": text,
+                "data-title": title,
+                "data-empty-title": emptyTitle,
+                "data-description": description,
+                "data-create-label": createLabel,
+                "data-link-label": linkLabel,
+                contenteditable: "false",
+                class: "knowledge-mock-block knowledge-linked-tasks",
+            }), [
+                "div",
+                { class: "knowledge-linked-tasks-header" },
+                [
+                    "p",
+                    { class: "knowledge-linked-tasks-title" },
+                    title,
+                ],
+                [
+                    "span",
+                    { class: "knowledge-linked-tasks-count" },
+                    text,
+                ],
+            ], [
+                "div",
+                { class: "knowledge-linked-tasks-empty" },
+                [
+                    "div",
+                    { class: "knowledge-linked-tasks-icon", "aria-hidden": "true" },
+                    "▣",
+                ],
+                [
+                    "p",
+                    { class: "knowledge-linked-tasks-empty-title" },
+                    emptyTitle,
+                ],
+                [
+                    "p",
+                    { class: "knowledge-linked-tasks-description" },
+                    description,
+                ],
+                [
+                    "div",
+                    { class: "knowledge-linked-tasks-actions" },
+                    [
+                        "button",
+                        { type: "button", class: "knowledge-linked-tasks-create", "data-linked-task-action": "create" },
+                        createLabel,
+                    ],
+                    [
+                        "button",
+                        { type: "button", class: "knowledge-linked-tasks-link", "data-linked-task-action": "link" },
+                        linkLabel,
+                    ],
+                ],
+            ]];
+        }
         return ["div", mergeAttributes(HTMLAttributes, {
             "data-mock-block": kind,
             "data-tone": tone,
@@ -241,6 +314,11 @@ const blocksToHtml = (blocks: EditorBlock[]) => {
         else if (block.type === "link") html.push(`<p><a href="${text || "https://"}">${text || "https://"}</a></p>`);
         else if (block.type === "task") html.push(`<div data-mock-block="task" data-text="${text}">${text}</div>`);
         else if (block.type === "kanban") html.push(`<div data-mock-block="kanban" data-text="${text}">${text}</div>`);
+        else if (block.type === "linkedTasks") {
+            html.push(
+                `<div data-mock-block="linkedTasks" data-text="${text}" data-title="${escapeHtml(block.title ?? "")}" data-empty-title="${escapeHtml(block.emptyTitle ?? "")}" data-description="${escapeHtml(block.description ?? "")}" data-create-label="${escapeHtml(block.createLabel ?? "")}" data-link-label="${escapeHtml(block.linkLabel ?? "")}"></div>`
+            );
+        }
         else if (block.type === "callout") {
             const [tone, ...rest] = (block.text ?? "info").split(" · ");
             html.push(`<div data-mock-block="callout" data-tone="${escapeHtml(tone)}" data-text="${escapeHtml(rest.join(" · "))}">${escapeHtml(rest.join(" · "))}</div>`);
@@ -373,6 +451,18 @@ const htmlToBlocks = (html: string): EditorBlock[] => {
             const kind = node.dataset.mockBlock;
             if (kind === "task") add("task", node.textContent ?? "");
             else if (kind === "kanban") add("kanban", node.textContent ?? "");
+            else if (kind === "linkedTasks") {
+                blocks.push({
+                    id: `block-${Date.now()}-${blocks.length}`,
+                    type: "linkedTasks",
+                    text: node.dataset.text ?? "",
+                    title: node.dataset.title ?? "",
+                    emptyTitle: node.dataset.emptyTitle ?? "",
+                    description: node.dataset.description ?? "",
+                    createLabel: node.dataset.createLabel ?? "",
+                    linkLabel: node.dataset.linkLabel ?? "",
+                });
+            }
             else if (kind === "callout") add("callout", `${node.dataset.tone ?? "info"} · ${node.textContent ?? ""}`);
         } else if (node.matches("ul[data-type='taskList']")) {
             node.querySelectorAll("li").forEach((item) => add("checklist", item.textContent ?? "", item.dataset.checked === "true"));
@@ -503,6 +593,18 @@ const Editor = ({ page, onBlocksChange }: EditorProps) => {
                 .knowledge-editor-content [data-type='mention'] { border-radius: 999px; background: hsl(var(--muted)); padding: 0.12em 0.45em; color: hsl(var(--foreground)); font-weight: 600; }
                 .knowledge-editor-content .knowledge-mock-block { margin: 1em 0; border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--muted)); padding: 0.85em 1em; color: hsl(var(--foreground)); }
                 .knowledge-editor-content .knowledge-mock-kanban { background: hsl(var(--secondary)); border-color: hsl(var(--border)); }
+                .knowledge-editor-content .knowledge-linked-tasks { overflow: hidden; border-radius: 14px; background: hsl(var(--card)); padding: 0; }
+                .knowledge-linked-tasks-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid hsl(var(--border)); padding: 0.85em 1em; }
+                .knowledge-linked-tasks-title { margin: 0; font-size: 13px; font-weight: 700; }
+                .knowledge-linked-tasks-count { border-radius: 999px; background: hsl(var(--muted)); padding: 0.25em 0.65em; color: hsl(var(--muted-foreground)); font-size: 10px; font-weight: 650; }
+                .knowledge-linked-tasks-empty { display: flex; min-height: 150px; flex-direction: column; align-items: center; justify-content: center; padding: 1.25em; text-align: center; }
+                .knowledge-linked-tasks-icon { display: flex; width: 42px; height: 42px; align-items: center; justify-content: center; margin-bottom: 0.75em; border-radius: 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); font-size: 20px; }
+                .knowledge-linked-tasks-empty-title { margin: 0 0 0.2em; font-size: 14px; font-weight: 700; }
+                .knowledge-linked-tasks-description { max-width: 440px; margin: 0 0 1em; color: hsl(var(--muted-foreground)); font-size: 12px; line-height: 1.5; }
+                .knowledge-linked-tasks-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55em; }
+                .knowledge-linked-tasks-actions button { border-radius: 999px; padding: 0.55em 0.9em; font-size: 11px; font-weight: 700; cursor: pointer; }
+                .knowledge-linked-tasks-create { border: 1px solid hsl(var(--foreground)); background: hsl(var(--foreground)); color: hsl(var(--background)); }
+                .knowledge-linked-tasks-link { border: 1px solid hsl(var(--border)); background: hsl(var(--background)); color: hsl(var(--foreground)); }
                 .knowledge-editor-content .knowledge-mock-callout[data-tone='warning'], .knowledge-editor-content .knowledge-mock-callout[data-tone='success'] { background: hsl(var(--muted)); border-color: hsl(var(--border)); color: hsl(var(--foreground)); }
             `}</style>
         </>

@@ -1102,8 +1102,27 @@
                             "nextSteps": "Próximos pasos"
                         },
                         "project": {
-                            "intro": "El contexto y las tareas de este proyecto, en un mismo lugar.",
-                            "name": "Proyecto nuevo"
+                            "intro": "Definí los objetivos, el alcance y los principales hitos del proyecto. Centralizá su planificación y las tareas relacionadas en un mismo lugar.",
+                            "name": "Proyecto nuevo",
+                            "context": "Contexto",
+                            "contextPrompt": "¿Por qué nace este proyecto? ¿Qué problema busca resolver?",
+                            "objectives": "Objetivos",
+                            "objectivesPrompt": "Qué se pretende conseguir. Lista de objetivos.",
+                            "scope": "Alcance",
+                            "included": "Incluido",
+                            "includedText": "Qué abarca el proyecto.",
+                            "outOfScope": "Fuera de alcance",
+                            "outOfScopeText": "Qué queda excluido.",
+                            "milestones": "Hitos",
+                            "milestonesPrompt": "Principales etapas y entregables, preferentemente con fechas objetivo.",
+                            "relatedTasks": "Tareas relacionadas",
+                            "linkedTasksText": "0 tareas",
+                            "noLinkedTasks": "Todavía no hay tareas vinculadas",
+                            "linkedTasksDescription": "Organizá el trabajo del proyecto vinculando tareas existentes o creando nuevas.",
+                            "createTask": "Crear tarea",
+                            "linkExistingTask": "Vincular existente",
+                            "risks": "Riesgos y dependencias",
+                            "risksPrompt": "Posibles obstáculos, riesgos y dependencias externas."
                         },
                         "proposal": {
                             "context": "Contexto",

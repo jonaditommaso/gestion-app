@@ -72,7 +72,13 @@ export const templatePreviewConfigs: Record<KnowledgeTemplate, TemplatePreviewCo
         sections: [
             { type: "lines", lines: 2 },
             { type: "heading", width: "medium" },
-            { type: "board", columns: 3 },
+            { type: "lines", lines: 2 },
+            { type: "heading", width: "medium" },
+            { type: "checklist", items: 2 },
+            { type: "heading", width: "medium" },
+            { type: "lines", lines: 2 },
+            { type: "heading", width: "medium" },
+            { type: "lines", lines: 2 },
         ],
     },
     proposal: {

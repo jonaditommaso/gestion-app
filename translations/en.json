@@ -1102,8 +1102,27 @@
                             "nextSteps": "Next steps"
                         },
                         "project": {
-                            "intro": "Project context and tasks, all in one place.",
-                            "name": "New project"
+                            "intro": "Define the project's objectives, scope, and main milestones. Centralize planning and related tasks in one place.",
+                            "name": "New project",
+                            "context": "Context",
+                            "contextPrompt": "Why does this project exist? What problem does it aim to solve?",
+                            "objectives": "Objectives",
+                            "objectivesPrompt": "What is intended to be achieved. List of objectives.",
+                            "scope": "Scope",
+                            "included": "Included",
+                            "includedText": "What the project covers.",
+                            "outOfScope": "Out of scope",
+                            "outOfScopeText": "What is excluded.",
+                            "milestones": "Milestones",
+                            "milestonesPrompt": "Main stages and deliverables, preferably with target dates.",
+                            "relatedTasks": "Related tasks",
+                            "linkedTasksText": "0 tasks",
+                            "noLinkedTasks": "No linked tasks yet",
+                            "linkedTasksDescription": "Organize project work by linking existing tasks or creating new ones.",
+                            "createTask": "Create task",
+                            "linkExistingTask": "Link existing",
+                            "risks": "Risks and dependencies",
+                            "risksPrompt": "Potential obstacles, risks, and external dependencies."
                         },
                         "proposal": {
                             "context": "Context",
