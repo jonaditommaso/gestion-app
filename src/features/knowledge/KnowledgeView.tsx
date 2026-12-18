@@ -30,14 +30,11 @@ import ManageKnowledgeMembersModal from "./components/ManageKnowledgeMembersModa
 import { useCurrentUserPermissions } from "@/features/roles/hooks/useCurrentUserPermissions";
 import { PERMISSIONS } from "@/features/roles/constants";
 import {
-    mockRelatedItems,
-    mockTasks,
     type EditorBlock,
     type KnowledgeCategory,
     type KnowledgePage,
     type KnowledgeStatus,
     type KnowledgeTemplate,
-    type Task,
 } from "./mocks/knowledgeData";
 
 type ViewMode = "home" | "table" | "page";
@@ -46,6 +43,9 @@ type PageUpdatePayload = {
     content?: string;
     status?: KnowledgePageStatus;
     isFeatured?: boolean;
+    categoryId?: string | null;
+    dealsIds?: string[];
+    tasksIds?: string[];
 };
 
 const isEditorBlock = (value: unknown): value is EditorBlock => (
@@ -95,6 +95,8 @@ const toKnowledgePage = (document: KnowledgePageDocument, author: string): Knowl
         title: document.title,
         category: isMeetingTemplate ? "templates" : "guides",
         updated: "today",
+        createdAt: document.$createdAt,
+        updatedAt: document.$updatedAt,
         author,
         status: document.status === "PUBLISHED" ? "published" : document.status === "REVIEW" ? "review" : "draft",
         tags: [],
@@ -103,6 +105,7 @@ const toKnowledgePage = (document: KnowledgePageDocument, author: string): Knowl
         needsReview: document.status === "REVIEW",
         blocks,
         linkedTaskIds: document.tasksIds ?? [],
+        linkedDealIds: document.dealsIds ?? [],
         backlinks: [],
         comments: [],
         versions: [],
@@ -122,7 +125,6 @@ const KnowledgeView = () => {
     const archivePageMutation = useArchivePage();
     const deletePageMutation = useDeletePage();
     const [pages, setPages] = useState<KnowledgePage[]>([]);
-    const tasks: Task[] = mockTasks;
     const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<ViewMode>("home");
     const [searchQuery, setSearchQuery] = useState("");
@@ -143,8 +145,6 @@ const KnowledgeView = () => {
         ?? pages.find((page) => page.id === selectedPageId)
         ?? null;
     const activeSpacePages = pages.filter((page) => !page.archived);
-    const linkedTasks = selectedPage ? tasks.filter((task) => selectedPage.linkedTaskIds.includes(task.id)) : [];
-    const availableTasks = selectedPage ? tasks.filter((task) => !selectedPage.linkedTaskIds.includes(task.id)) : [];
     const pinnedPageIds = pages.filter((page) => page.favorite).map((page) => page.id);
     const breadcrumbs = useMemo(() => {
         if (!selectedPage) return [];
@@ -157,7 +157,7 @@ const KnowledgeView = () => {
         return path;
     }, [pages, selectedPage]);
     const connectedCount = selectedPage
-        ? linkedTasks.length + (selectedPage.related ? 1 : 0) + selectedPage.backlinks.length
+        ? selectedPage.linkedTaskIds.length + (selectedPage.linkedDealIds?.length ?? 0) + (selectedPage.related ? 1 : 0) + selectedPage.backlinks.length
         : 0;
 
     useEffect(() => {
@@ -292,6 +292,8 @@ const KnowledgeView = () => {
                 status: "DRAFT",
                 parentId: persistedParent,
                 categoryId: page.categoryId,
+                tasksIds: page.linkedTaskIds,
+                dealsIds: page.linkedDealIds ?? [],
             },
         }).then(({ data }) => {
             const latestDraft = draftRef.current;
@@ -335,7 +337,8 @@ const KnowledgeView = () => {
             setDraft(nextDraft);
 
             if (draftPersistenceStateRef.current === "idle") {
-                if (hasRealDraftEdit(currentDraft, nextPage.title, nextPage.blocks)) {
+                const hasLinkChange = updates.linkedTaskIds !== undefined || updates.linkedDealIds !== undefined;
+                if (hasRealDraftEdit(currentDraft, nextPage.title, nextPage.blocks) || hasLinkChange) {
                     persistDraft(nextPage);
                 }
             } else if (draftPersistenceStateRef.current === "creating") {
@@ -346,6 +349,9 @@ const KnowledgeView = () => {
                     json.status = updates.status === "published" ? "PUBLISHED" : updates.status === "review" ? "REVIEW" : "DRAFT";
                 }
                 if (updates.favorite !== undefined) json.isFeatured = updates.favorite;
+                if (updates.categoryId !== undefined) json.categoryId = updates.categoryId;
+                if (updates.linkedDealIds !== undefined) json.dealsIds = updates.linkedDealIds;
+                if (updates.linkedTaskIds !== undefined) json.tasksIds = updates.linkedTaskIds;
                 if (Object.keys(json).length > 0) {
                     pendingPageUpdates.current.set(pageId, {
                         ...pendingPageUpdates.current.get(pageId),
@@ -366,6 +372,9 @@ const KnowledgeView = () => {
             json.status = updates.status === "published" ? "PUBLISHED" : updates.status === "review" ? "REVIEW" : "DRAFT";
         }
         if (updates.favorite !== undefined) json.isFeatured = updates.favorite;
+        if (updates.categoryId !== undefined) json.categoryId = updates.categoryId;
+        if (updates.linkedDealIds !== undefined) json.dealsIds = updates.linkedDealIds;
+        if (updates.linkedTaskIds !== undefined) json.tasksIds = updates.linkedTaskIds;
         if (!existingPage?.isPersisted) {
             return;
         }
@@ -523,7 +532,6 @@ const KnowledgeView = () => {
             category: categoryByTemplate[template],
             updated: "today",
             author: t("you"),
-            responsible: t("you"),
             status: "draft",
             tags: [],
             parentId,
@@ -531,6 +539,7 @@ const KnowledgeView = () => {
             needsReview: false,
             blocks: pageBlocks[template],
             linkedTaskIds: [],
+            linkedDealIds: [],
             related: projectName ? `Proyecto · ${projectName}` : template === "project" ? `Proyecto · ${t("templates.defaults.project.name")}` : undefined,
             backlinks: [],
             comments: [],
@@ -601,6 +610,7 @@ const KnowledgeView = () => {
                 blocks: selectedPage.blocks.map((block, index) => ({ ...block, id: `duplicate-${Date.now()}-${index}`, task: block.task ? { ...block.task } : undefined })),
                 tags: [...selectedPage.tags],
                 linkedTaskIds: [...selectedPage.linkedTaskIds],
+                linkedDealIds: [...(selectedPage.linkedDealIds ?? [])],
                 backlinks: [],
                 comments: [],
                 versions: [],
@@ -656,22 +666,14 @@ const KnowledgeView = () => {
         }
     };
 
-    const handleAddTag = (tag: string) => {
-        if (selectedPage && !selectedPage.tags.includes(tag)) updatePage(selectedPage.id, { tags: [...selectedPage.tags, tag] });
-    };
-
-    const handleLinkTask = () => {
+    const handleLinkTasks = (taskIds: string[]) => {
         if (!selectedPage) return;
-        const task = availableTasks[0];
-        if (!task) {
-            toast.message(t("connected.no-available-tasks"));
-            return;
-        }
-        updatePage(selectedPage.id, { linkedTaskIds: [...selectedPage.linkedTaskIds, task.id] });
+        updatePage(selectedPage.id, { linkedTaskIds: taskIds });
     };
 
-    const handleLinkProject = () => {
-        if (selectedPage) updatePage(selectedPage.id, { related: mockRelatedItems[0] });
+    const handleLinkDeals = (dealIds: string[]) => {
+        if (!selectedPage) return;
+        updatePage(selectedPage.id, { linkedDealIds: dealIds });
     };
 
     const handleLinkPage = (pageId: string) => {
@@ -784,13 +786,11 @@ const KnowledgeView = () => {
                         <DetailsPanel
                             page={selectedPage}
                             pages={pages}
-                            tasks={linkedTasks}
-                            onCategoryChange={(category) => updatePage(selectedPage.id, { category })}
+                            onCategoryChange={(categoryId) => updatePage(selectedPage.id, { categoryId })}
                             onStatusChange={(status) => updatePage(selectedPage.id, { status })}
                             onResponsibleChange={(responsible) => updatePage(selectedPage.id, { responsible })}
-                            onAddTag={handleAddTag}
-                            onLinkTask={handleLinkTask}
-                            onLinkProject={handleLinkProject}
+                            onLinkTasks={handleLinkTasks}
+                            onLinkDeals={handleLinkDeals}
                             onLinkPage={handleLinkPage}
                         />
                     </div>

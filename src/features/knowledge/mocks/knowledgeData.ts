@@ -75,6 +75,8 @@ export type KnowledgePage = {
     title: string;
     category: KnowledgeCategory;
     updated: string;
+    createdAt?: string;
+    updatedAt?: string;
     author: string;
     responsible?: string;
     status: KnowledgeStatus;
@@ -84,6 +86,7 @@ export type KnowledgePage = {
     needsReview: boolean;
     blocks: EditorBlock[];
     linkedTaskIds: string[];
+    linkedDealIds?: string[];
     related?: string;
     backlinks: string[];
     comments: PageComment[];
@@ -112,12 +115,6 @@ export const mentionSuggestions = [
     { type: "client", label: "Estudio Surco", detail: "Cliente" },
 ];
 
-export const mockTasks: Task[] = [
-    { id: "task-1", title: "Preparar agenda de kick-off", status: "Doing", assignee: "Lucía Fernández", initials: "LF" },
-    { id: "task-2", title: "Compartir brief con el equipo", status: "To do", assignee: "Mateo Rossi", initials: "MR" },
-    { id: "task-3", title: "Confirmar objetivos del trimestre", status: "Done", assignee: "Valentina Cruz", initials: "VC" },
-];
-
 export const mockUndocumentedProjects: UndocumentedProject[] = [
     { id: "project-client-portal", name: "Portal de clientes" },
     { id: "project-operations", name: "Operaciones 2026" },
@@ -130,4 +127,3 @@ export const mockRelatedItems = [
     "Deal · Surco Estudio",
 ];
 
-export const mockResponsiblePeople = ["Lucía Fernández", "Mateo Rossi", "Valentina Cruz", "Sofía Bianchi"];

@@ -852,12 +852,14 @@
                         "history": "History"
                     },
                     "category": "Category",
+                    "no-categories": "No categories available to assign.",
+                    "no-members": "No members available to assign.",
                     "responsible": "Owner",
                     "status": "Status",
                     "tags": "Tags",
                     "add-tag": "Add tag",
                     "link-project": "Link a project or deal",
-                    "link-page": "Link a mentioned page",
+                    "link-page": "Link a page",
                     "no-comments": "There are no comments on this page yet.",
                     "comment-placeholder": "Write a comment...",
                     "add-comment": "Comment",
@@ -885,7 +887,7 @@
                 "properties": {
                     "add-project": "Link a project",
                     "no-project": "No project",
-                    "add-responsible": "Assign owner"
+                    "add-responsible": "No assignees"
                 },
                 "page-actions": {
                     "label": "Page actions",
@@ -1171,6 +1173,12 @@
                     "my-linked-tasks": "My linked tasks",
                     "empty-tasks": "There are no tasks on this page yet.",
                     "link-task": "Link a task",
+                    "linked-deals": "Linked deals",
+                    "link-deal": "Link a deal",
+                    "no-deals": "No deals available",
+                    "select-workspace": "Select workspace",
+                    "select-pipeline": "Select pipeline",
+                    "project": "Project",
                     "no-available-tasks": "There are no tasks available to link.",
                     "create-task": "Create task from this page",
                     "default-task-title": "Next step · {title}",
@@ -1178,6 +1186,7 @@
                     "empty-related": "No project or deal is linked.",
                     "this-page": "This page",
                     "author": "Author",
+                    "created": "Created",
                     "last-edited": "Last edited",
                     "backlinks": "Pages that mention it",
                     "empty-backlinks": "No other pages link here yet.",

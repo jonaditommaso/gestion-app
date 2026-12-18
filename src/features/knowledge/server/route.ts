@@ -72,7 +72,7 @@ const app = new Hono()
             const context = await getActiveContext(user, ctx.get("activeOrgId"));
             if (!context) return ctx.json({ error: "No active organization" }, 400);
 
-            const { pageId, title, content, status, parentId, categoryId } = ctx.req.valid("json");
+            const { pageId, title, content, status, parentId, categoryId, tasksIds, dealsIds } = ctx.req.valid("json");
             let resolvedCategoryId: string | null = null;
             if (categoryId) {
                 const category = await databases.listDocuments<KnowledgePageCategoryDocument>(
@@ -141,8 +141,8 @@ const app = new Hono()
                     isArchived: false,
                     archivedAt: null,
                     isTemplate: false,
-                    tasksIds: [],
-                    dealsIds: [],
+                    tasksIds: tasksIds ?? [],
+                    dealsIds: dealsIds ?? [],
                     createdBy: user.$id,
                     isFeatured: false,
                     lastEditedBy: user.$id,

@@ -852,12 +852,14 @@
                         "history": "Historial"
                     },
                     "category": "Categoría",
+                    "no-categories": "No hay categorías disponibles para asignar.",
+                    "no-members": "No hay miembros disponibles para asignar.",
                     "responsible": "Responsable",
                     "status": "Estado",
                     "tags": "Etiquetas",
                     "add-tag": "Agregar etiqueta",
                     "link-project": "Vincular proyecto o trato",
-                    "link-page": "Vincular página mencionada",
+                    "link-page": "Vincular página",
                     "no-comments": "Todavía no hay comentarios en esta página.",
                     "comment-placeholder": "Escribí un comentario...",
                     "add-comment": "Comentar",
@@ -885,7 +887,7 @@
                 "properties": {
                     "add-project": "Vincular proyecto",
                     "no-project": "Sin proyecto",
-                    "add-responsible": "Asignar responsable"
+                    "add-responsible": "Sin asignados"
                 },
                 "page-actions": {
                     "label": "Acciones de la página",
@@ -1171,6 +1173,12 @@
                     "my-linked-tasks": "Mis tareas vinculadas",
                     "empty-tasks": "Todavía no hay tareas en esta página.",
                     "link-task": "Vincular tarea",
+                    "linked-deals": "Tratos vinculados",
+                    "link-deal": "Vincular trato",
+                    "no-deals": "No hay tratos disponibles",
+                    "select-workspace": "Seleccionar workspace",
+                    "select-pipeline": "Seleccionar pipeline",
+                    "project": "Proyecto",
                     "no-available-tasks": "No hay tareas disponibles para vincular.",
                     "create-task": "Crear tarea desde esta página",
                     "default-task-title": "Próximo paso · {title}",
@@ -1178,6 +1186,7 @@
                     "empty-related": "No hay un proyecto o deal vinculado.",
                     "this-page": "Esta página",
                     "author": "Autor",
+                    "created": "Creada",
                     "last-edited": "Última edición",
                     "backlinks": "Páginas que la mencionan",
                     "empty-backlinks": "Todavía ninguna otra página enlaza a esta.",

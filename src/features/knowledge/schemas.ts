@@ -9,6 +9,8 @@ export const createKnowledgePageSchema = z.object({
     status: knowledgePageStatusSchema,
     parentId: z.string().nullish(),
     categoryId: z.string().nullish(),
+    dealsIds: z.array(z.string()).optional(),
+    tasksIds: z.array(z.string()).optional(),
 });
 
 export const updateKnowledgePageSchema = z.object({
@@ -17,6 +19,8 @@ export const updateKnowledgePageSchema = z.object({
     status: knowledgePageStatusSchema.optional(),
     isFeatured: z.boolean().optional(),
     categoryId: z.string().nullish(),
+    dealsIds: z.array(z.string()).optional(),
+    tasksIds: z.array(z.string()).optional(),
 }).refine((value) => Object.keys(value).length > 0);
 
 export const knowledgeCategoryMetadataSchema = z.object({

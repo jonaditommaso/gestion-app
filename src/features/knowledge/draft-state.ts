@@ -51,6 +51,7 @@ export const createKnowledgeDraft = (
             needsReview: false,
             blocks: blocks ?? [],
             linkedTaskIds: [],
+            linkedDealIds: [],
             backlinks: [],
             comments: [],
             versions: [],

@@ -860,12 +860,14 @@
                         "history": "Cronologia"
                     },
                     "category": "Categoria",
+                    "no-categories": "Nessuna categoria disponibile da assegnare.",
+                    "no-members": "Nessun membro disponibile da assegnare.",
                     "responsible": "Responsabile",
                     "status": "Stato",
                     "tags": "Etichette",
                     "add-tag": "Aggiungi etichetta",
                     "link-project": "Collega un progetto o deal",
-                    "link-page": "Collega una pagina menzionata",
+                    "link-page": "Collega una pagina",
                     "no-comments": "Non ci sono ancora commenti su questa pagina.",
                     "comment-placeholder": "Scrivi un commento...",
                     "add-comment": "Commenta",
@@ -893,7 +895,7 @@
                 "properties": {
                     "add-project": "Collega un progetto",
                     "no-project": "Nessun progetto",
-                    "add-responsible": "Assegna responsabile"
+                    "add-responsible": "Nessun assegnatario"
                 },
                 "page-actions": {
                     "label": "Azioni della pagina",
@@ -1179,6 +1181,12 @@
                     "my-linked-tasks": "Le mie attività collegate",
                     "empty-tasks": "Non ci sono ancora attività in questa pagina.",
                     "link-task": "Collega un'attività",
+                    "linked-deals": "Trattative collegate",
+                    "link-deal": "Collega una trattativa",
+                    "no-deals": "Nessuna trattativa disponibile",
+                    "select-workspace": "Seleziona workspace",
+                    "select-pipeline": "Seleziona pipeline",
+                    "project": "Progetto",
                     "no-available-tasks": "Non ci sono attività disponibili da collegare.",
                     "create-task": "Crea attività da questa pagina",
                     "default-task-title": "Prossimo passo · {title}",
@@ -1186,6 +1194,7 @@
                     "empty-related": "Nessun progetto o deal collegato.",
                     "this-page": "Questa pagina",
                     "author": "Autore",
+                    "created": "Creata",
                     "last-edited": "Ultima modifica",
                     "backlinks": "Pagine che la menzionano",
                     "empty-backlinks": "Nessun'altra pagina rimanda qui.",

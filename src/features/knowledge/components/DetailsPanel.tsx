@@ -1,44 +1,172 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { CircleCheck, CircleDashed, Clock3, FilePlus2, Link2, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import {
+    BookOpen,
+    Briefcase,
+    CircleCheck,
+    CircleDashed,
+    Clock3,
+    FileText,
+    Folder,
+    Layers,
+    Link2,
+    ListChecks,
+    Shapes,
+    Users,
+    type LucideIcon,
+} from "lucide-react";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { mockResponsiblePeople, type KnowledgeCategory, type KnowledgePage, type KnowledgeStatus, type Task } from "../mocks/knowledgeData";
-import CategoryMark from "./CategoryMark";
+import type { KnowledgePage, KnowledgeStatus } from "../mocks/knowledgeData";
+import { useGetPageCategories } from "../api/use-get-page-categories";
+import { useGetPageMembers } from "../api/use-get-page-members";
+import { useGetDeals } from "@/features/sells/api/use-get-deals";
+import { useGetSalesBoards } from "@/features/sells/api/use-get-sales-boards";
+import { useGetWorkspaces } from "@/features/workspaces/api/use-get-workspaces";
+import { useGetTasks } from "@/features/tasks/api/use-get-tasks";
+import { useGetMembers as useGetWorkspaceMembers } from "@/features/members/api/use-get-members";
+import { useAppContext } from "@/context/AppContext";
+import { ChevronDown } from "lucide-react";
+import type { KnowledgePageCategoryDocument, KnowledgePageMemberDocument } from "../types";
+import type { Task as WorkspaceTask } from "@/features/tasks/types";
 
 export type DetailsPanelTab = "properties" | "linked";
 
 type DetailsPanelProps = {
     page: KnowledgePage;
     pages: KnowledgePage[];
-    tasks: Task[];
-    onCategoryChange: (category: KnowledgeCategory) => void;
+    onCategoryChange: (categoryId: string | null) => void;
     onStatusChange: (status: KnowledgeStatus) => void;
     onResponsibleChange: (responsible: string) => void;
-    onAddTag: (tag: string) => void;
-    onLinkTask: () => void;
-    onLinkProject: () => void;
+    onLinkTasks: (taskIds: string[]) => void;
+    onLinkDeals: (dealIds: string[]) => void;
     onLinkPage: (pageId: string) => void;
+};
+
+type CategoryMetadata = {
+    icon?: string;
+    color?: string;
+};
+
+type LinkedDealOption = {
+    id: string;
+    title: string;
+};
+
+type LinkedTaskOption = {
+    id: string;
+    title: string;
+    status: string;
+};
+
+type WorkspaceOption = {
+    id: string;
+    name: string;
+};
+
+const iconOptions: Array<{ id: string; icon: LucideIcon }> = [
+    { id: "folder", icon: Folder },
+    { id: "file", icon: FileText },
+    { id: "book", icon: BookOpen },
+    { id: "users", icon: Users },
+    { id: "briefcase", icon: Briefcase },
+    { id: "checklist", icon: ListChecks },
+    { id: "layers", icon: Layers },
+];
+
+const colorOptions = [
+    { id: "slate", classes: "border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200" },
+    { id: "violet", classes: "border-violet-300 bg-violet-100 text-violet-700 dark:border-violet-700 dark:bg-violet-950 dark:text-violet-200" },
+    { id: "emerald", classes: "border-emerald-300 bg-emerald-100 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-200" },
+    { id: "amber", classes: "border-amber-300 bg-amber-100 text-amber-700 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" },
+    { id: "sky", classes: "border-sky-300 bg-sky-100 text-sky-700 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-200" },
+];
+
+const parseCategoryMetadata = (metadata: string | null): CategoryMetadata => {
+    if (!metadata) return {};
+    try {
+        const parsed: unknown = JSON.parse(metadata);
+        if (typeof parsed !== "object" || parsed === null) return {};
+        const record = parsed as Record<string, unknown>;
+        return {
+            icon: typeof record.icon === "string" ? record.icon : undefined,
+            color: typeof record.color === "string" ? record.color : undefined,
+        };
+    } catch {
+        return {};
+    }
+};
+
+const getCategoryColorClasses = (color: string | undefined): string => (
+    colorOptions.find((item) => item.id === color)?.classes
+    ?? colorOptions[0].classes
+);
+
+const formatTimestamp = (value: string | undefined, locale: string): string | null => {
+    if (!value) return null;
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+    return new Intl.DateTimeFormat(locale, {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+    }).format(date);
 };
 
 const DetailsPanel = ({
     page,
     pages,
-    tasks,
     onCategoryChange,
     onStatusChange,
     onResponsibleChange,
-    onAddTag,
-    onLinkTask,
-    onLinkProject,
+    onLinkTasks,
+    onLinkDeals,
     onLinkPage,
 }: DetailsPanelProps) => {
     const t = useTranslations("landing.docs.knowledge");
+    const locale = useLocale();
+    const { currentUser } = useAppContext();
+    const categoriesQuery = useGetPageCategories();
+    const pageMembersQuery = useGetPageMembers();
+    const dealsQuery = useGetDeals();
+    const boardsQuery = useGetSalesBoards();
+    const workspacesQuery = useGetWorkspaces();
+    const categories: KnowledgePageCategoryDocument[] = categoriesQuery.data?.documents ?? [];
+    const pageMembers: KnowledgePageMemberDocument[] = pageMembersQuery.data?.documents ?? [];
+    const deals: LinkedDealOption[] = (dealsQuery.data?.documents ?? []).map((deal) => ({
+        id: deal.id,
+        title: deal.title,
+    }));
+    const boards = boardsQuery.data?.documents ?? [];
+    const workspaces: WorkspaceOption[] = (workspacesQuery.data?.documents ?? []).map((workspace) => ({
+        id: workspace.$id,
+        name: "name" in workspace && typeof workspace.name === "string"
+            ? workspace.name
+            : t("connected.select-workspace"),
+    }));
+    const linkedDealIds = page.linkedDealIds ?? [];
     const [activeTab, setActiveTab] = useState<DetailsPanelTab>("properties");
-    const [newTag, setNewTag] = useState("");
+    const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | null>(null);
+    const [selectedBoardId, setSelectedBoardId] = useState<string | null>(null);
+    const workspaceMembersQuery = useGetWorkspaceMembers({
+        workspaceId: selectedWorkspaceId ?? "",
+        enabled: !!selectedWorkspaceId,
+    });
+    const tasksQuery = useGetTasks({
+        workspaceId: selectedWorkspaceId ?? undefined,
+        limit: 500,
+        enabled: !!selectedWorkspaceId,
+    });
     const tabs: DetailsPanelTab[] = ["properties", "linked"];
     const statusOptions = [
         { value: "draft" as const, icon: CircleDashed, className: "bg-muted text-muted-foreground", iconClass: "text-muted-foreground" },
@@ -46,10 +174,35 @@ const DetailsPanel = ({
         { value: "review" as const, icon: Clock3, className: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300", iconClass: "text-amber-800 dark:text-amber-300" },
     ];
     const currentStatus = statusOptions.find((status) => status.value === page.status) ?? statusOptions[0];
-    const responsibleOptions = Array.from(new Set([
-        ...mockResponsiblePeople,
-        ...(page.responsible ? [page.responsible] : []),
-    ]));
+    const responsibleOptions = pageMembers.map((member) => ({
+        label: member.name,
+        value: member.name,
+    }));
+    const workspaceMembers = workspaceMembersQuery.data?.documents ?? [];
+    const currentWorkspaceMember = workspaceMembers.find((member) => member.userId === currentUser?.$id);
+    const allWorkspaceTasks: WorkspaceTask[] = (tasksQuery.data?.documents ?? []) as WorkspaceTask[];
+    const myTasks = allWorkspaceTasks.filter((task) => {
+        if (task.archived === true) return false;
+        return task.assignees?.some((assignee) =>
+            assignee.userId === currentUser?.$id || assignee.$id === currentWorkspaceMember?.$id
+        ) ?? false;
+    });
+    const linkedTasks: LinkedTaskOption[] = myTasks
+        .filter((task) => page.linkedTaskIds.includes(task.$id))
+        .map((task) => ({ id: task.$id, title: task.name, status: task.status }));
+    //const availableTasks = myTasks.filter((task) => !page.linkedTaskIds.includes(task.$id));
+
+    useEffect(() => {
+        if (!selectedWorkspaceId && workspaces.length > 0) {
+            setSelectedWorkspaceId(workspaces[0].id);
+        }
+    }, [selectedWorkspaceId, workspaces]);
+
+    useEffect(() => {
+        if (!selectedBoardId && boards.length > 0) {
+            setSelectedBoardId(boards[0].id);
+        }
+    }, [selectedBoardId, boards]);
 
     return (
         <aside className="flex h-full w-[320px] shrink-0 flex-col border-l border-border bg-sidebar text-sidebar-foreground">
@@ -68,23 +221,46 @@ const DetailsPanel = ({
                     <div className="space-y-5">
                         <PanelSection title={t("panel.category")}>
                             <div className="flex flex-wrap gap-1.5">
-                                {(["guides", "process", "people", "templates"] as KnowledgeCategory[]).map((category) => (
-                                    <button key={category} type="button" onClick={() => onCategoryChange(category)} className={page.category === category ? "rounded-full ring-2 ring-[#a9c2a5] ring-offset-1" : "rounded-full opacity-55 hover:opacity-100"}>
-                                        <CategoryMark category={category} label={t(`categories.${category}`)} chip />
-                                    </button>
-                                ))}
+                                {categories.length === 0 ? (
+                                    <p className="text-[9px] text-muted-foreground">
+                                        {t("panel.no-categories")}
+                                    </p>
+                                ) : categories.map((category) => {
+                                    const metadata = parseCategoryMetadata(category.metadata);
+                                    const Icon = iconOptions.find((item) => item.id === metadata.icon)?.icon ?? Shapes;
+                                    const colorClasses = getCategoryColorClasses(metadata.color);
+                                    const selected = page.categoryId === category.$id;
+                                    return (
+                                        <button
+                                            key={category.$id}
+                                            type="button"
+                                            onClick={() => onCategoryChange(selected ? null : category.$id)}
+                                            aria-pressed={selected}
+                                            className={`flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-[9px] font-semibold transition-all ${colorClasses} ${selected ? "ring-2 ring-[#a9c2a5] ring-offset-1 ring-offset-sidebar" : "opacity-55 hover:opacity-100"}`}
+                                        >
+                                            <Icon className="h-3 w-3 shrink-0" />
+                                            <span className="max-w-[110px] truncate">{category.name}</span>
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </PanelSection>
                         <PanelSection title={t("panel.responsible")}>
-                            <MultiSelect
-                                options={responsibleOptions.map((person) => ({ label: person, value: person }))}
-                                selected={page.responsible ? [page.responsible] : []}
-                                onChange={(values) => onResponsibleChange(values[values.length - 1] ?? "")}
-                                showAvatars
-                                showRemoveButton={false}
-                                placeholder={t("properties.add-responsible")}
-                                className="min-h-9 h-9 rounded-lg border-input bg-background px-2.5 py-1 text-[10px] text-foreground"
-                            />
+                            {responsibleOptions.length === 0 ? (
+                                <p className="text-[9px] text-muted-foreground">
+                                    {t("panel.no-members")}
+                                </p>
+                            ) : (
+                                <MultiSelect
+                                    options={responsibleOptions}
+                                    selected={page.responsible ? [page.responsible] : []}
+                                    onChange={(values) => onResponsibleChange(values[values.length - 1] ?? "")}
+                                    showAvatars
+                                    showRemoveButton={false}
+                                    placeholder={t("properties.add-responsible")}
+                                    className="min-h-9 h-9 rounded-lg border-input bg-background px-2.5 py-1 text-[10px] text-foreground"
+                                />
+                            )}
                         </PanelSection>
                         <PanelSection title={t("panel.status")}>
                             <Select value={page.status} onValueChange={(status) => onStatusChange(status as KnowledgeStatus)}>
@@ -107,28 +283,18 @@ const DetailsPanel = ({
                                 </SelectContent>
                             </Select>
                         </PanelSection>
-                        {page.tags.length > 0 && (
-                            <PanelSection title={t("panel.tags")}>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {page.tags.map((tag) => <span key={tag} className="rounded-full bg-muted px-2.5 py-1 text-[9px] text-muted-foreground">{tag}</span>)}
-                                </div>
-                            </PanelSection>
-                        )}
-                        <form onSubmit={(event) => {
-                            event.preventDefault();
-                            const tag = newTag.trim();
-                            if (!tag || page.tags.includes(tag)) return;
-                            onAddTag(tag);
-                            setNewTag("");
-                        }} className="flex gap-1.5">
-                            <input value={newTag} onChange={(event) => setNewTag(event.target.value)} placeholder={t("panel.add-tag")} className="h-8 min-w-0 flex-1 rounded-lg border border-input bg-background px-2.5 text-[10px] text-foreground outline-none placeholder:text-muted-foreground focus:border-ring" />
-                            <button type="submit" aria-label={t("panel.add-tag")} className="flex h-8 w-8 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground"><Plus className="h-3.5 w-3.5" /></button>
-                        </form>
                         <PanelSection title={t("connected.author")}>
                             <p className="text-[10px] text-foreground">{page.author}</p>
                         </PanelSection>
+                        <PanelSection title={t("connected.created")}>
+                            <p className="text-[10px] text-foreground">
+                                {formatTimestamp(page.createdAt, locale) ?? t("today")}
+                            </p>
+                        </PanelSection>
                         <PanelSection title={t("connected.last-edited")}>
-                            <p className="text-[10px] text-foreground">{t(`times.${page.updated}`)}</p>
+                            <p className="text-[10px] text-foreground">
+                                {formatTimestamp(page.updatedAt, locale) ?? t("today")}
+                            </p>
                         </PanelSection>
                     </div>
                 )}
@@ -136,49 +302,95 @@ const DetailsPanel = ({
                 {activeTab === "linked" && (
                     <div className="space-y-5">
                         {page.related ? (
-                            <PanelSection title={t("connected.related")}>
+                            <PanelSection title={t("connected.project")}>
                                 <div className="flex items-center gap-2 rounded-xl border border-border bg-background p-3">
                                     <Link2 className="h-3.5 w-3.5 text-muted-foreground" />
                                     <span className="truncate text-[10px] font-medium text-foreground">{page.related}</span>
                                 </div>
                             </PanelSection>
                         ) : (
-                            <EmptyPanelAction title={t("connected.related")} action={t("panel.link-project")} onClick={onLinkProject} />
+                            <PanelSection title={t("connected.project")}>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <button type="button" className="flex h-9 w-full items-center justify-between rounded-lg border border-dashed border-border bg-background px-2.5 text-[10px] text-muted-foreground hover:bg-accent hover:text-accent-foreground">
+                                            <span>{t("panel.link-page")}</span>
+                                            <ChevronDown className="h-3 w-3" />
+                                        </button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="start" className="w-[280px]">
+                                        {pages.filter((candidate) => candidate.id !== page.id).map((candidate) => (
+                                            <DropdownMenuItem key={candidate.id} onSelect={() => onLinkPage(candidate.id)} className="text-[10px]">
+                                                {candidate.title}
+                                            </DropdownMenuItem>
+                                        ))}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </PanelSection>
                         )}
-                        {tasks.length > 0 ? (
-                            <PanelSection title={t("connected.tasks")}>
-                                <div className="space-y-1.5">
-                                    {tasks.map((task) => (
+                        <PanelSection title={t("connected.tasks")}>
+                            {linkedTasks.length > 0 && (
+                                <div className="mb-2 space-y-1.5">
+                                    {linkedTasks.map((task) => (
                                         <div key={task.id} className="flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-2">
-                                            <span className={`h-1.5 w-1.5 rounded-full ${task.status === "Done" ? "bg-emerald-500" : task.status === "Doing" ? "bg-amber-500" : "bg-slate-400"}`} />
+                                            <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
                                             <span className="min-w-0 flex-1 truncate text-[10px] text-foreground">{task.title}</span>
-                                            <span className="text-[8px] text-muted-foreground">{task.status}</span>
                                         </div>
                                     ))}
                                 </div>
-                                <Button variant="outline" onClick={onLinkTask} className="mt-2 h-8 w-full gap-1.5 text-[9px]"><Link2 className="h-3 w-3" />{t("connected.link-task")}</Button>
-                            </PanelSection>
-                        ) : (
-                            <EmptyPanelAction title={t("connected.tasks")} action={t("connected.link-task")} onClick={onLinkTask} />
-                        )}
-                        {page.backlinks.length > 0 ? (
-                            <PanelSection title={t("connected.backlinks")}>
-                                {page.backlinks.map((backlink) => {
-                                    const matchingPage = pages.find((candidate) => candidate.title === backlink.replace(/^(Guía|Playbook|Notas de reunión) · /, ""));
-                                    return <button key={backlink} type="button" onClick={() => matchingPage && onLinkPage(matchingPage.id)} className="flex w-full items-center gap-2 py-1.5 text-left text-[10px] text-muted-foreground hover:text-foreground"><FilePlus2 className="h-3 w-3 shrink-0" /><span className="truncate">{backlink}</span></button>;
-                                })}
-                            </PanelSection>
-                        ) : (
-                            <PanelSection title={t("connected.backlinks")}>
-                                <select defaultValue="" onChange={(event) => {
-                                    if (event.target.value) onLinkPage(event.target.value);
-                                    event.target.value = "";
-                                }} className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-[10px] text-foreground outline-none focus:border-ring">
-                                    <option value="">{t("panel.link-page")}</option>
-                                    {pages.filter((candidate) => candidate.id !== page.id && !page.backlinks.includes(candidate.title)).map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.title}</option>)}
-                                </select>
-                            </PanelSection>
-                        )}
+                            )}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <button type="button" className="flex h-9 w-full items-center justify-between rounded-lg border border-border bg-background px-2.5 text-[10px] text-foreground hover:bg-accent">
+                                        <span>{workspaces.find((workspace) => workspace.id === selectedWorkspaceId)?.name ?? t("connected.select-workspace")}</span>
+                                        <ChevronDown className="h-3 w-3" />
+                                    </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="start" className="w-[280px]">
+                                    <DropdownMenuLabel className="text-[9px] text-muted-foreground">{t("connected.select-workspace")}</DropdownMenuLabel>
+                                    <DropdownMenuSeparator />
+                                    {workspaces.map((workspace) => (
+                                        <DropdownMenuItem key={workspace.id} onSelect={() => setSelectedWorkspaceId(workspace.id)} className="text-[10px]">
+                                            {workspace.name}
+                                        </DropdownMenuItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <MultiSelect
+                                options={myTasks.map((task) => ({ label: task.name, value: task.$id }))}
+                                selected={page.linkedTaskIds}
+                                onChange={onLinkTasks}
+                                showRemoveButton
+                                placeholder={myTasks.length > 0 ? t("connected.link-task") : t("connected.no-available-tasks")}
+                                className="mt-2 min-h-9 h-auto rounded-lg border-dashed border-input bg-background px-2.5 py-1 text-[10px]"
+                            />
+                        </PanelSection>
+                        <PanelSection title={t("connected.linked-deals")}>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <button type="button" className="flex h-9 w-full items-center justify-between rounded-lg border border-border bg-background px-2.5 text-[10px] text-foreground hover:bg-accent">
+                                            <span>{boards.find((board) => board.id === selectedBoardId)?.name ?? t("connected.select-pipeline")}</span>
+                                            <ChevronDown className="h-3 w-3" />
+                                        </button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="start" className="w-[280px]">
+                                        <DropdownMenuLabel className="text-[9px] text-muted-foreground">{t("connected.select-pipeline")}</DropdownMenuLabel>
+                                        <DropdownMenuSeparator />
+                                        {boards.map((board) => (
+                                            <DropdownMenuItem key={board.id} onSelect={() => setSelectedBoardId(board.id)} className="text-[10px]">
+                                                {board.name}
+                                            </DropdownMenuItem>
+                                        ))}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                                <MultiSelect
+                                    options={deals.map((deal) => ({ label: deal.title, value: deal.id }))}
+                                    selected={linkedDealIds}
+                                    onChange={onLinkDeals}
+                                    showRemoveButton
+                                    placeholder={deals.length > 0 ? t("connected.link-deal") : t("connected.no-deals")}
+                                    className="mt-2 min-h-9 h-auto rounded-lg border-dashed border-input bg-background px-2.5 py-1 text-[10px]"
+                                />
+                        </PanelSection>
                     </div>
                 )}
             </div>
@@ -190,16 +402,6 @@ const PanelSection = ({ title, children }: { title: string; children: React.Reac
     <section>
         <h3 className="mb-2 text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{title}</h3>
         {children}
-    </section>
-);
-
-const EmptyPanelAction = ({ title, action, onClick }: { title: string; action: string; onClick: () => void }) => (
-    <section>
-        <h3 className="mb-2 text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{title}</h3>
-        <button type="button" onClick={onClick} className="flex h-9 w-full items-center gap-2 rounded-lg border border-dashed border-border px-2.5 text-left text-[9px] font-medium text-foreground hover:bg-accent hover:text-accent-foreground">
-            <Plus className="h-3 w-3" />
-            {action}
-        </button>
     </section>
 );
 
