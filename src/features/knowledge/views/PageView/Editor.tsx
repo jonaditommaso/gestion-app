@@ -179,9 +179,13 @@ const bulletChildrenToHtml = (block: EditorBlock): string => {
     if (children.length === 0) return "";
 
     const nestedBullets = children.filter((child) => child.type === "bulletedList");
-    const otherChildren = children.filter((child) => child.type !== "bulletedList");
+    const nestedNumbered = children.filter((child) => child.type === "numberedList");
+    const otherChildren = children.filter((child) => child.type !== "bulletedList" && child.type !== "numberedList");
     const nestedListHtml = nestedBullets.length > 0
         ? `<ul>${nestedBullets.map((child) => `<li><p>${escapeHtml(child.text ?? "")}</p>${bulletChildrenToHtml(child)}</li>`).join("")}</ul>`
+        : "";
+    const nestedNumberedHtml = nestedNumbered.length > 0
+        ? `<ol>${nestedNumbered.map((child) => `<li><p>${escapeHtml(child.text ?? "")}</p>${bulletChildrenToHtml(child)}</li>`).join("")}</ol>`
         : "";
     const otherHtml = otherChildren.map((child) => {
         const text = escapeHtml(child.text ?? "");
@@ -195,7 +199,7 @@ const bulletChildrenToHtml = (block: EditorBlock): string => {
         return `<p>${text}</p>`;
     }).join("");
 
-    return nestedListHtml + otherHtml;
+    return nestedListHtml + nestedNumberedHtml + otherHtml;
 };
 
 const blocksToHtml = (blocks: EditorBlock[]) => {
@@ -219,7 +223,16 @@ const blocksToHtml = (blocks: EditorBlock[]) => {
         if (block.type === "h2") html.push(`<h2>${text}</h2>`);
         else if (block.type === "h3") html.push(`<h3>${text}</h3>`);
         else if (block.type === "bulletedList") html.push(`<ul><li><p>${text}</p>${bulletChildrenToHtml(block)}</li></ul>`);
-        else if (block.type === "numberedList") html.push(`<ol><li><p>${text}</p></li></ol>`);
+        else if (block.type === "numberedList") {
+            const items: string[] = [];
+            while (index < blocks.length && blocks[index].type === "numberedList") {
+                const item = blocks[index];
+                items.push(`<li><p>${escapeHtml(item.text ?? "")}</p>${bulletChildrenToHtml(item)}</li>`);
+                index += 1;
+            }
+            index -= 1;
+            html.push(`<ol>${items.join("")}</ol>`);
+        }
         else if (block.type === "quote") html.push(`<blockquote><p>${text}</p></blockquote>`);
         else if (block.type === "code") html.push(`<pre><code>${text}</code></pre>`);
         else if (block.type === "divider") html.push("<hr>");
@@ -292,6 +305,60 @@ const htmlToBlocks = (html: string): EditorBlock[] => {
             return nestedBlock;
         })
     );
+    const readNestedNumberedChildren = (list: HTMLElement): EditorBlock[] => (
+        Array.from(list.children).filter((child) => child instanceof HTMLElement && child.matches("li")).map((item, itemPosition) => {
+            const listItem = item as HTMLElement;
+            const nestedBlock: EditorBlock = {
+                id: `block-${Date.now()}-${blocks.length}-${itemPosition}`,
+                type: "numberedList",
+                text: Array.from(listItem.children)
+                    .filter((child) => child.matches("p"))
+                    .map((child) => child.textContent ?? "")
+                    .join("\n"),
+                children: [],
+            };
+            const nestedChildren: EditorBlock[] = [];
+
+            listItem.querySelectorAll(":scope > ul").forEach((nestedList) => {
+                if (nestedList instanceof HTMLElement) nestedChildren.push(...readNestedBulletChildren(nestedList));
+            });
+            listItem.querySelectorAll(":scope > ol").forEach((nestedList) => {
+                if (nestedList instanceof HTMLElement) nestedChildren.push(...readNestedNumberedChildren(nestedList));
+            });
+            listItem.querySelectorAll(":scope > p").forEach((paragraph, index) => {
+                if (index === 0) return;
+                nestedChildren.push({
+                    id: `block-${Date.now()}-${blocks.length}-${nestedChildren.length}`,
+                    type: "paragraph",
+                    text: paragraph.textContent ?? "",
+                });
+            });
+            listItem.querySelectorAll(":scope > img").forEach((image) => {
+                nestedChildren.push({
+                    id: `block-${Date.now()}-${blocks.length}-${nestedChildren.length}`,
+                    type: "image",
+                    text: image.getAttribute("src") ?? "",
+                });
+            });
+            listItem.querySelectorAll(":scope > a").forEach((link) => {
+                nestedChildren.push({
+                    id: `block-${Date.now()}-${blocks.length}-${nestedChildren.length}`,
+                    type: "link",
+                    text: link.getAttribute("href") ?? "",
+                });
+            });
+            listItem.querySelectorAll(":scope > blockquote").forEach((quote) => {
+                nestedChildren.push({
+                    id: `block-${Date.now()}-${blocks.length}-${nestedChildren.length}`,
+                    type: "quote",
+                    text: quote.textContent ?? "",
+                });
+            });
+
+            nestedBlock.children = nestedChildren.length > 0 ? nestedChildren : undefined;
+            return nestedBlock;
+        })
+    );
 
     container.childNodes.forEach((node) => {
         if (!(node instanceof HTMLElement)) return;
@@ -312,7 +379,7 @@ const htmlToBlocks = (html: string): EditorBlock[] => {
         } else if (node.matches("ul")) {
             readNestedBulletChildren(node).forEach((item) => blocks.push(item));
         } else if (node.matches("ol")) {
-            node.querySelectorAll("li").forEach((item) => add("numberedList", item.textContent ?? ""));
+            readNestedNumberedChildren(node).forEach((item) => blocks.push(item));
         } else add("paragraph", node.textContent ?? "");
     });
     return blocks;

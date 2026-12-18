@@ -1085,9 +1085,13 @@
                     },
                     "defaults": {
                         "guide": {
-                            "heading": "Qué necesitás saber",
-                            "paragraph": "Contá en pocas palabras cuándo usar esta guía y para quién está pensada.",
-                            "steps": "Pasos"
+                            "heading": "Objetivo y alcance",
+                            "paragraph": "Explicá qué permite realizar esta guía, cuándo utilizarla y a quién está dirigida.",
+                            "prerequisites": "Requisitos previos",
+                            "prerequisitesParagraph": "Indicá qué necesitás antes de comenzar: permisos, herramientas, conocimientos o recursos.",
+                            "procedure": "Procedimiento",
+                            "result": "Resultado esperado",
+                            "resultParagraph": "Describí cómo verificar que el procedimiento se completó correctamente."
                         },
                         "meeting": {
                             "objective": "Objetivo",

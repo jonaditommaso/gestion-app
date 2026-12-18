@@ -8,6 +8,7 @@ export type TemplatePreviewSection =
     | { type: "heading"; width: "full" | "wide" | "medium" }
     | { type: "lines"; lines: number }
     | { type: "bullets"; items: number }
+    | { type: "numbered"; items: number }
     | { type: "checklist"; items: number }
     | { type: "board"; columns: number };
 
@@ -58,7 +59,11 @@ export const templatePreviewConfigs: Record<KnowledgeTemplate, TemplatePreviewCo
             { type: "heading", width: "wide" },
             { type: "lines", lines: 2 },
             { type: "heading", width: "medium" },
-            { type: "lines", lines: 3 },
+            { type: "lines", lines: 2 },
+            { type: "heading", width: "medium" },
+            { type: "numbered", items: 3 },
+            { type: "heading", width: "medium" },
+            { type: "lines", lines: 2 },
         ],
     },
     project: {

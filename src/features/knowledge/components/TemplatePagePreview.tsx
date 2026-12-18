@@ -107,6 +107,21 @@ const PreviewSection = ({
         );
     }
 
+    if (section.type === "numbered") {
+        return (
+            <div className="mb-3 space-y-2">
+                {Array.from({ length: section.items }, (_, index) => (
+                    <div key={index} className="flex items-start gap-2">
+                        <span className="flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-muted-foreground/15 text-[6px] font-semibold text-muted-foreground">
+                            {index + 1}
+                        </span>
+                        <SkeletonLine width={index === section.items - 1 ? "medium" : "wide"} />
+                    </div>
+                ))}
+            </div>
+        );
+    }
+
     if (section.type === "checklist") {
         return (
             <div className="mb-3 space-y-2">

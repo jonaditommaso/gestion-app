@@ -429,8 +429,12 @@ const KnowledgeView = () => {
             guide: [
                 { id: `block-${Date.now()}-1`, type: "h2", text: t("templates.defaults.guide.heading") },
                 { id: `block-${Date.now()}-2`, type: "paragraph", text: t("templates.defaults.guide.paragraph") },
-                { id: `block-${Date.now()}-3`, type: "h2", text: t("templates.defaults.guide.steps") },
-                { id: `block-${Date.now()}-4`, type: "numberedList", text: "" },
+                { id: `block-${Date.now()}-3`, type: "h2", text: t("templates.defaults.guide.prerequisites") },
+                { id: `block-${Date.now()}-4`, type: "paragraph", text: t("templates.defaults.guide.prerequisitesParagraph") },
+                { id: `block-${Date.now()}-5`, type: "h2", text: t("templates.defaults.guide.procedure") },
+                { id: `block-${Date.now()}-6`, type: "numberedList", text: "" },
+                { id: `block-${Date.now()}-7`, type: "h2", text: t("templates.defaults.guide.result") },
+                { id: `block-${Date.now()}-8`, type: "paragraph", text: t("templates.defaults.guide.resultParagraph") },
             ],
             meeting: [
                 { id: `block-${Date.now()}-1`, type: "h2", text: t("templates.defaults.meeting.objective") },

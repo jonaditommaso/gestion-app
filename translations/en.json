@@ -1085,9 +1085,13 @@
                     },
                     "defaults": {
                         "guide": {
-                            "heading": "What you need to know",
-                            "paragraph": "Briefly explain when to use this guide and who it is for.",
-                            "steps": "Steps"
+                            "heading": "Objective and scope",
+                            "paragraph": "Explain what this guide allows you to do, when to use it, and who it is for.",
+                            "prerequisites": "Prerequisites",
+                            "prerequisitesParagraph": "Specify what you need before starting: permissions, tools, knowledge, or resources.",
+                            "procedure": "Procedure",
+                            "result": "Expected result",
+                            "resultParagraph": "Describe how to verify that the procedure was completed correctly."
                         },
                         "meeting": {
                             "objective": "Objective",
