@@ -85,10 +85,15 @@ export const templatePreviewConfigs: Record<KnowledgeTemplate, TemplatePreviewCo
         icon: documentVisuals.proposal.icon,
         accent: "amber",
         sections: [
-            { type: "heading", width: "wide" },
             { type: "lines", lines: 2 },
             { type: "heading", width: "medium" },
-            { type: "checklist", items: 3 },
+            { type: "lines", lines: 2 },
+            { type: "heading", width: "medium" },
+            { type: "lines", lines: 2 },
+            { type: "heading", width: "medium" },
+            { type: "lines", lines: 2 },
+            { type: "heading", width: "medium" },
+            { type: "checklist", items: 4 },
         ],
     },
 };

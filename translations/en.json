@@ -1059,7 +1059,7 @@
                         "guide": "New guide",
                         "meeting": "Meeting notes",
                         "project": "New project",
-                        "proposal": "New proposal"
+                        "proposal": "Proposal"
                     },
                     "options": {
                         "blank": {
@@ -1125,9 +1125,26 @@
                             "risksPrompt": "Potential obstacles, risks, and external dependencies."
                         },
                         "proposal": {
-                            "context": "Context",
-                            "alternatives": "Alternatives",
-                            "decision": "Decision"
+                            "intro": "Present an initiative, improvement, or solution. Document its context, expected benefits, and alternatives to facilitate evaluation.",
+                            "context": "Context and problem",
+                            "contextPrompt": "What situation motivates this proposal? What problem exists or what opportunity are you seeking to address?",
+                            "solution": "Proposal",
+                            "solutionPrompt": "Describe the proposed solution or initiative. What do you want to do and how would you approach it?",
+                            "benefits": "Expected benefits",
+                            "benefitsPrompt": "What improvements, outcomes, or value would implementing this proposal provide?",
+                            "alternatives": "Alternatives considered",
+                            "alternativesPrompt": "What other solutions could address the problem? Why is this proposal preferred?",
+                            "considerations": "Considerations",
+                            "considerationsPrompt": "Possible limitations, costs, risks, dependencies, or required resources.",
+                            "decision": "Evaluation and decision",
+                            "pending": "Pending evaluation",
+                            "approved": "Approved",
+                            "rejected": "Rejected",
+                            "postponed": "Postponed",
+                            "decisionReason": "Decision rationale",
+                            "decisionReasonPrompt": "Record why the decision was made.",
+                            "nextSteps": "Next steps",
+                            "nextStepsPrompt": "Specify the corresponding actions, when applicable."
                         }
                     }
                 },

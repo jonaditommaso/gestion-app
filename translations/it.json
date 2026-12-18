@@ -1067,7 +1067,7 @@
                         "guide": "Nuova guida",
                         "meeting": "Note della riunione",
                         "project": "Nuovo progetto",
-                        "proposal": "Nuova proposta"
+                        "proposal": "Proposta"
                     },
                     "options": {
                         "blank": {
@@ -1133,9 +1133,26 @@
                             "risksPrompt": "Possibili ostacoli, rischi e dipendenze esterne."
                         },
                         "proposal": {
-                            "context": "Contesto",
-                            "alternatives": "Alternative",
-                            "decision": "Decisione"
+                            "intro": "Presenta un'iniziativa, un miglioramento o una soluzione. Documenta il contesto, i benefici attesi e le alternative per facilitarne la valutazione.",
+                            "context": "Contesto e problema",
+                            "contextPrompt": "Quale situazione motiva questa proposta? Quale problema esiste o quale opportunità si vuole cogliere?",
+                            "solution": "Proposta",
+                            "solutionPrompt": "Descrivi la soluzione o iniziativa proposta. Cosa si vuole fare e come sarebbe affrontata?",
+                            "benefits": "Benefici attesi",
+                            "benefitsPrompt": "Quali miglioramenti, risultati o valore apporterebbe l'attuazione di questa proposta?",
+                            "alternatives": "Alternative considerate",
+                            "alternativesPrompt": "Quali altre soluzioni potrebbero affrontare il problema? Perché si preferisce questa proposta?",
+                            "considerations": "Considerazioni",
+                            "considerationsPrompt": "Possibili limitazioni, costi, rischi, dipendenze o risorse necessarie.",
+                            "decision": "Valutazione e decisione",
+                            "pending": "In attesa di valutazione",
+                            "approved": "Approvata",
+                            "rejected": "Respinta",
+                            "postponed": "Posticipata",
+                            "decisionReason": "Motivo della decisione",
+                            "decisionReasonPrompt": "Registra perché è stata presa la decisione.",
+                            "nextSteps": "Prossimi passi",
+                            "nextStepsPrompt": "Indica le azioni da intraprendere, quando applicabile."
                         }
                     }
                 },

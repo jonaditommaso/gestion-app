@@ -1059,7 +1059,7 @@
                         "guide": "Guía nueva",
                         "meeting": "Notas de reunión",
                         "project": "Proyecto nuevo",
-                        "proposal": "Propuesta nueva"
+                        "proposal": "Propuesta"
                     },
                     "options": {
                         "blank": {
@@ -1125,9 +1125,26 @@
                             "risksPrompt": "Posibles obstáculos, riesgos y dependencias externas."
                         },
                         "proposal": {
-                            "context": "Contexto",
-                            "alternatives": "Alternativas",
-                            "decision": "Decisión"
+                            "intro": "Presentá una iniciativa, mejora o solución. Documentá su contexto, los beneficios esperados y las alternativas para facilitar su evaluación.",
+                            "context": "Contexto y problema",
+                            "contextPrompt": "¿Qué situación motiva esta propuesta? ¿Qué problema existe o qué oportunidad se busca aprovechar?",
+                            "solution": "Propuesta",
+                            "solutionPrompt": "Describí la solución o iniciativa planteada. ¿Qué se quiere hacer y cómo se abordaría?",
+                            "benefits": "Beneficios esperados",
+                            "benefitsPrompt": "¿Qué mejoras, resultados o valor aportaría implementar esta propuesta?",
+                            "alternatives": "Alternativas consideradas",
+                            "alternativesPrompt": "¿Qué otras soluciones podrían abordar el problema? ¿Por qué se prefiere esta propuesta?",
+                            "considerations": "Consideraciones",
+                            "considerationsPrompt": "Posibles limitaciones, costos, riesgos, dependencias o recursos necesarios.",
+                            "decision": "Evaluación y decisión",
+                            "pending": "Pendiente de evaluación",
+                            "approved": "Aprobada",
+                            "rejected": "Rechazada",
+                            "postponed": "Pospuesta",
+                            "decisionReason": "Motivo de la decisión",
+                            "decisionReasonPrompt": "Registrá por qué se tomó la resolución.",
+                            "nextSteps": "Próximos pasos",
+                            "nextStepsPrompt": "Indicá las acciones correspondientes cuando corresponda."
                         }
                     }
                 },
