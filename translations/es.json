@@ -1058,8 +1058,8 @@
                         "blank": "Sin título",
                         "guide": "Guía nueva",
                         "meeting": "Notas de reunión",
-                        "playbook": "Playbook nuevo",
-                        "project": "Proyecto nuevo"
+                        "project": "Proyecto nuevo",
+                        "proposal": "Propuesta nueva"
                     },
                     "options": {
                         "blank": {
@@ -1067,20 +1067,20 @@
                             "description": "Una página limpia para empezar de cero."
                         },
                         "guide": {
-                            "title": "Guía",
-                            "description": "Explicá un tema paso a paso."
+                            "title": "Guía operativa",
+                            "description": "Documentá un procedimiento o conocimiento"
                         },
                         "meeting": {
                             "title": "Notas de reunión",
                             "description": "Registrá acuerdos y próximos pasos."
                         },
-                        "playbook": {
-                            "title": "Playbook / proceso",
-                            "description": "Documentá un proceso que se repite."
-                        },
                         "project": {
-                            "title": "Proyecto con tareas",
-                            "description": "Contexto del proyecto y tablero kanban filtrado."
+                            "title": "Plan de proyecto",
+                            "description": "Define objetivos, alcance y tareas vinculadas"
+                        },
+                        "proposal": {
+                            "title": "Propuesta",
+                            "description": "Evalúa alternativas y documenta decisiones"
                         }
                     },
                     "defaults": {
@@ -1094,14 +1094,14 @@
                             "decisions": "Acuerdos",
                             "nextSteps": "Próximos pasos"
                         },
-                        "playbook": {
-                            "intro": "Cuándo usar este proceso y cuál es el resultado esperado.",
-                            "steps": "Pasos del proceso",
-                            "checklist": "Antes de cerrar"
-                        },
                         "project": {
                             "intro": "El contexto y las tareas de este proyecto, en un mismo lugar.",
                             "name": "Proyecto nuevo"
+                        },
+                        "proposal": {
+                            "context": "Contexto",
+                            "alternatives": "Alternativas",
+                            "decision": "Decisión"
                         }
                     }
                 },

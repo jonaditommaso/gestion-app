@@ -401,8 +401,8 @@ const KnowledgeView = () => {
             blank: "guides",
             guide: "guides",
             meeting: "templates",
-            playbook: "process",
             project: "process",
+            proposal: "guides",
         };
         const pageBlocks: Record<KnowledgeTemplate, EditorBlock[]> = {
             blank: [{ id: `block-${Date.now()}`, type: "paragraph", text: "" }],
@@ -419,16 +419,17 @@ const KnowledgeView = () => {
                 { id: `block-${Date.now()}-4`, type: "checklist", text: "" },
                 { id: `block-${Date.now()}-5`, type: "h2", text: t("templates.defaults.meeting.nextSteps") },
             ],
-            playbook: [
-                { id: `block-${Date.now()}-1`, type: "paragraph", text: t("templates.defaults.playbook.intro") },
-                { id: `block-${Date.now()}-2`, type: "h2", text: t("templates.defaults.playbook.steps") },
-                { id: `block-${Date.now()}-3`, type: "numberedList", text: "" },
-                { id: `block-${Date.now()}-4`, type: "h2", text: t("templates.defaults.playbook.checklist") },
-                { id: `block-${Date.now()}-5`, type: "checklist", text: "" },
-            ],
             project: [
                 { id: `block-${Date.now()}-1`, type: "paragraph", text: t("templates.defaults.project.intro") },
                 { id: `block-${Date.now()}-2`, type: "kanban" },
+            ],
+            proposal: [
+                { id: `block-${Date.now()}-1`, type: "h2", text: t("templates.defaults.proposal.context") },
+                { id: `block-${Date.now()}-2`, type: "paragraph", text: "" },
+                { id: `block-${Date.now()}-3`, type: "h2", text: t("templates.defaults.proposal.alternatives") },
+                { id: `block-${Date.now()}-4`, type: "checklist", text: "" },
+                { id: `block-${Date.now()}-5`, type: "h2", text: t("templates.defaults.proposal.decision") },
+                { id: `block-${Date.now()}-6`, type: "paragraph", text: "" },
             ],
         };
         const page: KnowledgePage = {

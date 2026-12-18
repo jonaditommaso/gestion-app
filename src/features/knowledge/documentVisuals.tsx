@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import type { KnowledgePage, KnowledgeTemplate } from "./mocks/knowledgeData";
 
-export type KnowledgeDocumentType = "blank" | "meeting" | "guide" | "team" | "playbook" | "project";
+export type KnowledgeDocumentType = "blank" | "meeting" | "guide" | "team" | "playbook" | "project" | "proposal";
 
 export type KnowledgeDocumentVisual = {
     icon: LucideIcon;
@@ -56,14 +56,20 @@ export const documentVisuals: Record<KnowledgeDocumentType, KnowledgeDocumentVis
         iconClass: "text-sky-600 dark:text-sky-300",
         surfaceClass: "border-sky-200 bg-sky-50 dark:border-sky-700/70 dark:bg-sky-950/50",
     },
+    proposal: {
+        icon: FileText,
+        accent: "amber",
+        iconClass: "text-amber-600 dark:text-amber-300",
+        surfaceClass: "border-amber-200 bg-amber-50 dark:border-amber-700/70 dark:bg-amber-950/50",
+    },
 };
 
 export const templateDocumentTypes: Record<KnowledgeTemplate, KnowledgeDocumentType> = {
     blank: "blank",
     meeting: "meeting",
     guide: "guide",
-    playbook: "playbook",
     project: "project",
+    proposal: "proposal",
 };
 
 export const getDocumentType = (page: KnowledgePage): KnowledgeDocumentType => {

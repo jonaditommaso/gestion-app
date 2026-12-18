@@ -22,8 +22,8 @@ export const templatePreviewTemplateIds: KnowledgeTemplate[] = [
     "blank",
     "meeting",
     "guide",
-    "playbook",
     "project",
+    "proposal",
 ];
 
 export const templatePreviewConfigs: Record<KnowledgeTemplate, TemplatePreviewConfig> = {
@@ -58,17 +58,6 @@ export const templatePreviewConfigs: Record<KnowledgeTemplate, TemplatePreviewCo
             { type: "lines", lines: 3 },
         ],
     },
-    playbook: {
-        icon: documentVisuals.playbook.icon,
-        accent: "amber",
-        sections: [
-            { type: "lines", lines: 2 },
-            { type: "heading", width: "medium" },
-            { type: "lines", lines: 3 },
-            { type: "heading", width: "wide" },
-            { type: "checklist", items: 3 },
-        ],
-    },
     project: {
         icon: documentVisuals.project.icon,
         accent: "sky",
@@ -76,6 +65,16 @@ export const templatePreviewConfigs: Record<KnowledgeTemplate, TemplatePreviewCo
             { type: "lines", lines: 2 },
             { type: "heading", width: "medium" },
             { type: "board", columns: 3 },
+        ],
+    },
+    proposal: {
+        icon: documentVisuals.proposal.icon,
+        accent: "amber",
+        sections: [
+            { type: "heading", width: "wide" },
+            { type: "lines", lines: 2 },
+            { type: "heading", width: "medium" },
+            { type: "checklist", items: 3 },
         ],
     },
 };

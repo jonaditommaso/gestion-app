@@ -1066,8 +1066,8 @@
                         "blank": "Senza titolo",
                         "guide": "Nuova guida",
                         "meeting": "Note della riunione",
-                        "playbook": "Nuovo playbook",
-                        "project": "Nuovo progetto"
+                        "project": "Nuovo progetto",
+                        "proposal": "Nuova proposta"
                     },
                     "options": {
                         "blank": {
@@ -1075,20 +1075,20 @@
                             "description": "Una pagina pulita da cui iniziare."
                         },
                         "guide": {
-                            "title": "Guida",
-                            "description": "Spiega un argomento un passaggio alla volta."
+                            "title": "Guida operativa",
+                            "description": "Documenta una procedura o conoscenze"
                         },
                         "meeting": {
                             "title": "Note della riunione",
                             "description": "Registra decisioni e prossimi passi."
                         },
-                        "playbook": {
-                            "title": "Playbook / processo",
-                            "description": "Documenta un processo ricorrente del team."
-                        },
                         "project": {
-                            "title": "Progetto con attività",
-                            "description": "Contesto del progetto e bacheca kanban filtrata."
+                            "title": "Piano di progetto",
+                            "description": "Definisci obiettivi, ambito e attività collegati"
+                        },
+                        "proposal": {
+                            "title": "Proposta",
+                            "description": "Valuta alternative e documenta le decisioni"
                         }
                     },
                     "defaults": {
@@ -1102,14 +1102,14 @@
                             "decisions": "Decisioni",
                             "nextSteps": "Prossimi passi"
                         },
-                        "playbook": {
-                            "intro": "Quando usare questo processo e quale risultato aspettarsi.",
-                            "steps": "Fasi del processo",
-                            "checklist": "Prima di concludere"
-                        },
                         "project": {
                             "intro": "Il contesto e le attività del progetto, in un unico posto.",
                             "name": "Nuovo progetto"
+                        },
+                        "proposal": {
+                            "context": "Contesto",
+                            "alternatives": "Alternative",
+                            "decision": "Decisione"
                         }
                     }
                 },

@@ -94,8 +94,8 @@ export type KnowledgeTemplate =
     | "blank"
     | "guide"
     | "meeting"
-    | "playbook"
-    | "project";
+    | "project"
+    | "proposal";
 
 export const mentionSuggestions = [
     { type: "person", label: "Lucía Fernández", detail: "Persona" },
