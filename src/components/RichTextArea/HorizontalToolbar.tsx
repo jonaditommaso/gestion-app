@@ -177,6 +177,41 @@ const HorizontalToolbar = ({
     };
 
     const insertDivider = () => applyFormat("insertHorizontalRule");
+    const insertChecklist = () => {
+        const editor = getEditor();
+        if (!editor) return;
+        editor.focus();
+        const selection = window.getSelection();
+        const range = selection && selection.rangeCount > 0
+            ? selection.getRangeAt(0)
+            : (() => {
+                const endRange = document.createRange();
+                endRange.selectNodeContents(editor);
+                endRange.collapse(false);
+                return endRange;
+            })();
+
+        const checklist = document.createElement("div");
+        checklist.setAttribute("data-knowledge-checklist", "true");
+        const item = document.createElement("label");
+        item.setAttribute("data-knowledge-checklist-item", "true");
+        item.className = "flex items-center gap-2 py-1";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "size-4 shrink-0 accent-primary";
+        const text = document.createElement("span");
+        text.textContent = "\u00A0";
+        item.append(checkbox, text);
+        checklist.appendChild(item);
+        range.insertNode(checklist);
+        notifyEditor();
+
+        const cursorRange = document.createRange();
+        cursorRange.setStart(text, 0);
+        cursorRange.setEnd(text, 1);
+        selection?.removeAllRanges();
+        selection?.addRange(cursorRange);
+    };
     const handleImage = () => document.getElementById(`${editorId}-image-input`)?.click();
 
     return (
@@ -200,6 +235,7 @@ const HorizontalToolbar = ({
             <ListActions
                 onBulletList={() => applyFormat("insertUnorderedList")}
                 onOrderedList={() => applyFormat("insertOrderedList")}
+                onChecklist={insertChecklist}
             />
             <Separator orientation="vertical" className="mx-1 h-7" />
             <MediaActions

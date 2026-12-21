@@ -283,6 +283,44 @@ const RichTextArea = ({
 
     const handleBulletList = () => applyFormat('insertUnorderedList')
     const handleOrderedList = () => applyFormat('insertOrderedList')
+    const handleChecklist = () => {
+        editorRef.current?.focus()
+        window.setTimeout(() => {
+            const selection = window.getSelection()
+            const range = selection && selection.rangeCount > 0
+                ? selection.getRangeAt(0)
+                : (() => {
+                    const endRange = document.createRange()
+                    if (editorRef.current) {
+                        endRange.selectNodeContents(editorRef.current)
+                        endRange.collapse(false)
+                    }
+                    return endRange
+                })()
+
+            const checklist = document.createElement('div')
+            checklist.setAttribute('data-knowledge-checklist', 'true')
+            const item = document.createElement('label')
+            item.setAttribute('data-knowledge-checklist-item', 'true')
+            item.className = 'flex items-center gap-2 py-1'
+            const checkbox = document.createElement('input')
+            checkbox.type = 'checkbox'
+            checkbox.className = 'size-4 shrink-0 accent-primary'
+            const text = document.createElement('span')
+            text.textContent = '\u00A0'
+            item.append(checkbox, text)
+            checklist.appendChild(item)
+            range.insertNode(checklist)
+
+            const cursorRange = document.createRange()
+            cursorRange.setStart(text, 0)
+            cursorRange.setEnd(text, 1)
+            selection?.removeAllRanges()
+            selection?.addRange(cursorRange)
+            updateContent()
+            checkActiveFormats()
+        }, 0)
+    }
 
     const handleDivider = () => {
         editorRef.current?.focus()
@@ -532,6 +570,7 @@ const RichTextArea = ({
                     <ListActions
                         onBulletList={handleBulletList}
                         onOrderedList={handleOrderedList}
+                        onChecklist={handleChecklist}
                     />
 
                     <Separator orientation="vertical" className="mx-1 h-8" />
@@ -553,7 +592,10 @@ const RichTextArea = ({
                 ref={editorRef}
                 contentEditable
                 onInput={updateContent}
-                onClick={checkActiveFormats}
+                onClick={() => {
+                    checkActiveFormats()
+                    updateContent()
+                }}
                 onMouseUp={checkActiveFormats}
                 onKeyUp={checkActiveFormats}
                 onFocus={checkActiveFormats}

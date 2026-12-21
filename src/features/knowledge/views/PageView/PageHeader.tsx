@@ -64,9 +64,6 @@ const PageHeader = ({ page, breadcrumbs, pinned, connectedCount, panelOpen, side
                                 <button type="button" onClick={() => onOpenPage(crumb.id)} className={`max-w-[150px] truncate ${crumb.id === page.id ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"}`}>{crumb.title}</button>
                             </span>
                         ))}
-                        <span className={`ml-2 hidden rounded-full px-2 py-1 text-[9px] font-semibold sm:inline-flex ${page.status === "published" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : page.status === "review" ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : "bg-muted text-muted-foreground"}`}>
-                            {t(`page-status.${page.status}`)}
-                        </span>
                     </div>
                     {toolbar && (
                         <div className="absolute left-1/2 hidden -translate-x-1/2 items-center justify-center overflow-hidden rounded-lg border border-border bg-background/70 px-1 md:flex">
@@ -75,8 +72,8 @@ const PageHeader = ({ page, breadcrumbs, pinned, connectedCount, panelOpen, side
                     )}
                     <div className="flex shrink-0 items-center gap-2">
                         <span className="hidden items-center gap-1 text-[9px] text-muted-foreground sm:flex">
-                            <Check className="h-3 w-3" />
-                            {t("saved")}
+                            {page.isPersisted && <Check className="h-3 w-3" />}
+                            {page.isPersisted ? t("saved") : t("page-status.draft")}
                         </span>
                         <button type="button" onClick={onTogglePanel} aria-label={panelOpen ? t("connected.hide-panel") : t("connected.show-panel")} aria-expanded={panelOpen} className={`flex h-8 items-center gap-1.5 rounded-lg border border-border px-2 text-[9px] transition-colors ${panelOpen ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                             {panelOpen ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRightOpen className="h-3.5 w-3.5" />}
