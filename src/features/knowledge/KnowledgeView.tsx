@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import SidebarKnowledge from "./components/SidebarKnowledge";
 import PageEditor from "./views/PageView/PageEditor";
 import PageHeader, { type PageHeaderAction } from "./views/PageView/PageHeader";
+import HorizontalToolbar from "@/components/RichTextArea/HorizontalToolbar";
 import KnowledgeInitialView from "./views/KnowledgeInitialView";
 import DetailsPanel from "./components/DetailsPanel";
 // import KnowledgeSearch from "./views/KnowledgeInitialView/PagesSearch";
@@ -85,7 +86,10 @@ const toKnowledgePage = (document: KnowledgePageDocument, author: string): Knowl
         && blocks[6]?.type === "paragraph"
         && blocks[7]?.type === "h2"
         && blocks[8]?.type === "checklist";
-    const isMeetingTemplate = isLegacyMeetingTemplate || isMeetingTemplateWithTopics;
+    const isRichMeetingTemplate = blocks.length === 1
+        && blocks[0]?.type === "paragraph"
+        && (blocks[0].text?.includes('data-knowledge-document-type="meeting"') ?? false);
+    const isMeetingTemplate = isLegacyMeetingTemplate || isMeetingTemplateWithTopics || isRichMeetingTemplate;
 
     return {
         id: document.$id,
@@ -710,6 +714,7 @@ const KnowledgeView = () => {
                     <PageHeader
                         page={selectedPage}
                         breadcrumbs={breadcrumbs}
+                        toolbar={<HorizontalToolbar editorId={`knowledge-editor-${selectedPage.id}`} />}
                         pinned={selectedPage.favorite}
                         connectedCount={connectedCount}
                         panelOpen={isContextOpen}

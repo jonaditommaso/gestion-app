@@ -15,6 +15,9 @@ interface RichTextAreaProps {
     onChange: (value: string) => void
     placeholder?: string
     className?: string
+    editorClassName?: string
+    editorId?: string
+    hideToolbar?: boolean
     memberOptions?: { id: string, name: string }[]
     onImageUpload?: (file: File) => Promise<string>
 }
@@ -24,6 +27,9 @@ const RichTextArea = ({
     onChange,
     placeholder = 'Add description...',
     className,
+    editorClassName,
+    editorId,
+    hideToolbar = false,
     onImageUpload,
     memberOptions = []
 }: RichTextAreaProps) => {
@@ -510,37 +516,40 @@ const RichTextArea = ({
                 className="hidden"
             />
 
-            {/* Toolbar */}
-            <div className="bg-muted/50 border-b p-2 flex flex-wrap gap-1">
-                <TextFormatting
-                    onBold={handleBold}
-                    onItalic={handleItalic}
-                    onCode={handleCode}
-                    onColorSelect={handleColorSelect}
-                    currentColor={currentColor}
-                    isActive={activeFormats}
-                />
+            {!hideToolbar && (
+                <div className="bg-muted/50 border-b p-2 flex flex-wrap gap-1">
+                    <TextFormatting
+                        onBold={handleBold}
+                        onItalic={handleItalic}
+                        onCode={handleCode}
+                        onColorSelect={handleColorSelect}
+                        currentColor={currentColor}
+                        isActive={activeFormats}
+                    />
 
-                <Separator orientation="vertical" className="mx-1 h-8" />
+                    <Separator orientation="vertical" className="mx-1 h-8" />
 
-                <ListActions
-                    onBulletList={handleBulletList}
-                    onOrderedList={handleOrderedList}
-                />
+                    <ListActions
+                        onBulletList={handleBulletList}
+                        onOrderedList={handleOrderedList}
+                    />
 
-                <Separator orientation="vertical" className="mx-1 h-8" />
+                    <Separator orientation="vertical" className="mx-1 h-8" />
 
-                <MediaActions
-                    linkComponent={<LinkDialog onInsertLink={handleLink} />}
-                    mentionComponent={<MentionDialog memberOptions={memberOptions} onInsertMention={insertMention} />}
-                    driveComponent={<DriveFileButton onInsert={handleDriveInsert} />}
-                    onImage={handleImage}
-                    onDivider={handleDivider}
-                />
-            </div>
+                    <MediaActions
+                        linkComponent={<LinkDialog onInsertLink={handleLink} />}
+                        mentionComponent={<MentionDialog memberOptions={memberOptions} onInsertMention={insertMention} />}
+                        driveComponent={<DriveFileButton onInsert={handleDriveInsert} />}
+                        onImage={handleImage}
+                        onDivider={handleDivider}
+                    />
+                </div>
+            )}
 
             {/* Editor Content */}
             <div
+                id={editorId}
+                data-rich-text-editor={editorId}
                 ref={editorRef}
                 contentEditable
                 onInput={updateContent}
@@ -557,7 +566,8 @@ const RichTextArea = ({
                     '[&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-2',
                     '[&_li]:my-1',
                     '[&_img]:max-w-full [&_img]:max-h-[240px] [&_img]:w-auto [&_img]:object-contain',
-                    '[&_span[data-mention-id]]:inline-flex [&_span[data-mention-id]]:items-center [&_span[data-mention-id]]:rounded-sm [&_span[data-mention-id]]:bg-primary/10 [&_span[data-mention-id]]:px-1 [&_span[data-mention-id]]:py-0.5 [&_span[data-mention-id]]:text-primary'
+                    '[&_span[data-mention-id]]:inline-flex [&_span[data-mention-id]]:items-center [&_span[data-mention-id]]:rounded-sm [&_span[data-mention-id]]:bg-primary/10 [&_span[data-mention-id]]:px-1 [&_span[data-mention-id]]:py-0.5 [&_span[data-mention-id]]:text-primary',
+                    editorClassName
                 )}
                 data-placeholder={placeholder}
             />

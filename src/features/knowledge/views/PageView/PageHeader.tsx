@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowLeft, Check, ChevronRight, Menu, MoreHorizontal, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -35,18 +35,19 @@ type PageHeaderProps = {
     onToggleSidebar: () => void;
     onOpenPage: (pageId: string) => void;
     onAction: (action: PageHeaderAction) => void;
+    toolbar?: ReactNode;
 };
 
-const PageHeader = ({ page, breadcrumbs, pinned, connectedCount, panelOpen, sidebarCollapsed, onGoHome, onTogglePanel, onToggleSidebar, onOpenPage, onAction }: PageHeaderProps) => {
+const PageHeader = ({ page, breadcrumbs, pinned, connectedCount, panelOpen, sidebarCollapsed, onGoHome, onTogglePanel, onToggleSidebar, onOpenPage, onAction, toolbar }: PageHeaderProps) => {
     const t = useTranslations("landing.docs.knowledge");
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [confirmArchive, setConfirmArchive] = useState(false);
 
     return (
         <>
-            <header className="shrink-0 border-b border-sidebar-border bg-sidebar-accent">
+            <header className="relative shrink-0 border-b border-sidebar-border bg-sidebar-accent">
                 <div className="flex h-[54px] items-center justify-between gap-3 px-3 sm:px-5">
-                    <div className="flex min-w-0 items-center gap-1 text-[10px]">
+                    <div className="flex min-w-0 flex-1 items-center gap-1 text-[10px]">
                         <button type="button" aria-label={sidebarCollapsed ? t("sidebar.expand") : t("sidebar.collapse")} onClick={onToggleSidebar} className="mr-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-muted lg:flex">
                             {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
                         </button>
@@ -67,6 +68,11 @@ const PageHeader = ({ page, breadcrumbs, pinned, connectedCount, panelOpen, side
                             {t(`page-status.${page.status}`)}
                         </span>
                     </div>
+                    {toolbar && (
+                        <div className="absolute left-1/2 hidden -translate-x-1/2 items-center justify-center overflow-hidden rounded-lg border border-border bg-background/70 px-1 md:flex">
+                            {toolbar}
+                        </div>
+                    )}
                     <div className="flex shrink-0 items-center gap-2">
                         <span className="hidden items-center gap-1 text-[9px] text-muted-foreground sm:flex">
                             <Check className="h-3 w-3" />
