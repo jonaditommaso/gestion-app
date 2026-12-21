@@ -27,6 +27,7 @@ import {
 } from "./draft-state";
 import { templateDocumentTypes } from "./documentVisuals";
 import ManageKnowledgeMembersModal from "./components/ManageKnowledgeMembersModal";
+import SharePageModal from "./components/SharePageModal";
 import { useCurrentUserPermissions } from "@/features/roles/hooks/useCurrentUserPermissions";
 import { PERMISSIONS } from "@/features/roles/constants";
 import {
@@ -149,6 +150,7 @@ const KnowledgeView = () => {
     const draftRef = useRef<KnowledgeDraft | null>(null);
     const draftPersistenceStateRef = useRef<DraftPersistenceState>("idle");
     const [draft, setDraft] = useState<KnowledgeDraft | null>(null);
+    const [sharePageId, setSharePageId] = useState<string | null>(null);
 
     const selectedPage = (draft?.page.id === selectedPageId ? draft.page : null)
         ?? pages.find((page) => page.id === selectedPageId)
@@ -600,11 +602,121 @@ const KnowledgeView = () => {
         if (target) updatePage(pageId, { favorite: !target.favorite });
     };
 
+    const handleDuplicatePage = async (source: KnowledgePage) => {
+        const duplicate: KnowledgePage = {
+            ...source,
+            id: `page-${Date.now()}`,
+            isPersisted: false,
+            title: t("page-actions.copy-prefix", { title: source.title }),
+            updated: "today",
+            blocks: cloneEditorBlocks(source.blocks),
+            tags: [...source.tags],
+            linkedTaskIds: [...source.linkedTaskIds],
+            linkedDealIds: [...(source.linkedDealIds ?? [])],
+            backlinks: [],
+            comments: [],
+            versions: [],
+            favorite: false,
+        };
+
+        if (isDemo) {
+            setPages((current) => [...current, duplicate]);
+            showPage(duplicate);
+            return;
+        }
+        if (!source.isPersisted) {
+            setPages((current) => [...current, duplicate]);
+            showPage(duplicate);
+            return;
+        }
+
+        try {
+            const duplicateId = crypto.randomUUID();
+            const { data } = await createPageMutation.mutateAsync({
+                json: {
+                    pageId: duplicateId,
+                    title: duplicate.title,
+                    content: JSON.stringify(duplicate.blocks),
+                    status: source.status === "published" ? "PUBLISHED" : source.status === "review" ? "REVIEW" : "DRAFT",
+                    parentId: source.parentId,
+                    categoryId: source.categoryId,
+                    tasksIds: duplicate.linkedTaskIds,
+                    dealsIds: duplicate.linkedDealIds ?? [],
+                },
+            });
+            const serverDuplicate: KnowledgePage = {
+                ...toKnowledgePage(data, t("you")),
+                ...duplicate,
+                id: data.$id,
+                isPersisted: true,
+                parentId: data.parentId ?? undefined,
+            };
+            setPages((current) => [...current, serverDuplicate]);
+            showPage(serverDuplicate);
+        } catch {
+            return;
+        }
+    };
+
+    const handleArchivePage = async (source: KnowledgePage) => {
+        const pendingTimeout = saveTimeouts.current.get(source.id);
+        if (pendingTimeout !== undefined) {
+            window.clearTimeout(pendingTimeout);
+            saveTimeouts.current.delete(source.id);
+        }
+        const pendingUpdates = pendingPageUpdates.current.get(source.id);
+        pendingPageUpdates.current.delete(source.id);
+        if (isDemo) {
+            setPages((current) => current.filter((page) => page.id !== source.id));
+            if (selectedPageId === source.id) goHome();
+            return;
+        }
+        if (source.isPersisted) {
+            try {
+                if (pendingUpdates) {
+                    await updatePageMutation.mutateAsync({
+                        param: { pageId: source.id },
+                        json: pendingUpdates,
+                    });
+                }
+                await archivePageMutation.mutateAsync({ param: { pageId: source.id } });
+            } catch {
+                return;
+            }
+        } else {
+            setPages((current) => current.filter((page) => page.id !== source.id));
+        }
+        setPages((current) => current.filter((page) => page.id !== source.id));
+        if (selectedPageId === source.id) goHome();
+    };
+
+    const handleDeletePage = async (source: KnowledgePage) => {
+        const pendingTimeout = saveTimeouts.current.get(source.id);
+        if (pendingTimeout !== undefined) {
+            window.clearTimeout(pendingTimeout);
+            saveTimeouts.current.delete(source.id);
+        }
+        pendingPageUpdates.current.delete(source.id);
+        if (source.isPersisted && !isDemo) {
+            try {
+                await deletePageMutation.mutateAsync({ param: { pageId: source.id } });
+            } catch {
+                return;
+            }
+        }
+        setPages((current) => current.filter((page) => page.id !== source.id));
+        if (selectedPageId === source.id) goHome();
+    };
+
     const handlePageAction = async (action: PageHeaderAction) => {
         if (!selectedPage) return;
         if (draftRef.current?.page.id === selectedPage.id) {
             if (action === "pin") {
                 updatePage(selectedPage.id, { favorite: !selectedPage.favorite });
+                return;
+            }
+            if (action === "share") {
+                setSharePageId(selectedPage.id);
                 return;
             }
             if (action === "archive" || action === "delete") {
@@ -619,110 +731,17 @@ const KnowledgeView = () => {
             if (action === "template") return;
         }
         if (action === "duplicate") {
-            const duplicate: KnowledgePage = {
-                ...selectedPage,
-                id: `page-${Date.now()}`,
-                isPersisted: false,
-                title: t("page-actions.copy-prefix", { title: selectedPage.title }),
-                updated: "today",
-                blocks: cloneEditorBlocks(selectedPage.blocks),
-                tags: [...selectedPage.tags],
-                linkedTaskIds: [...selectedPage.linkedTaskIds],
-                linkedDealIds: [...(selectedPage.linkedDealIds ?? [])],
-                backlinks: [],
-                comments: [],
-                versions: [],
-                favorite: false,
-            };
-
-            if (isDemo) {
-                setPages((current) => [...current, duplicate]);
-                showPage(duplicate);
-                return;
-            }
-
-            if (!selectedPage.isPersisted) {
-                setPages((current) => [...current, duplicate]);
-                showPage(duplicate);
-                return;
-            }
-
-            const duplicateId = crypto.randomUUID();
-            try {
-                const { data } = await createPageMutation.mutateAsync({
-                    json: {
-                        pageId: duplicateId,
-                        title: duplicate.title,
-                        content: JSON.stringify(duplicate.blocks),
-                        status: selectedPage.status === "published" ? "PUBLISHED" : selectedPage.status === "review" ? "REVIEW" : "DRAFT",
-                        parentId: selectedPage.parentId,
-                        categoryId: selectedPage.categoryId,
-                        tasksIds: duplicate.linkedTaskIds,
-                        dealsIds: duplicate.linkedDealIds ?? [],
-                    },
-                });
-                const serverDuplicate = {
-                    ...toKnowledgePage(data, t("you")),
-                    ...duplicate,
-                    id: data.$id,
-                    isPersisted: true,
-                    parentId: data.parentId ?? undefined,
-                };
-                setPages((current) => [...current, serverDuplicate]);
-                showPage(serverDuplicate);
-            } catch {
-                return;
-            }
+            await handleDuplicatePage(selectedPage);
+        } else if (action === "share") {
+            setSharePageId(selectedPage.id);
         } else if (action === "pin") {
             handleToggleFavorite(selectedPage.id);
         // } else if (action === "template") {
         //     toast.success(t("page-actions.template-saved"));
         } else if (action === "archive") {
-            const pendingTimeout = saveTimeouts.current.get(selectedPage.id);
-            if (pendingTimeout !== undefined) {
-                window.clearTimeout(pendingTimeout);
-                saveTimeouts.current.delete(selectedPage.id);
-            }
-            const pendingUpdates = pendingPageUpdates.current.get(selectedPage.id);
-            pendingPageUpdates.current.delete(selectedPage.id);
-            if (isDemo) {
-                setPages((current) => current.filter((page) => page.id !== selectedPage.id));
-                goHome();
-                return;
-            }
-            if (selectedPage.isPersisted) {
-                try {
-                    if (pendingUpdates) {
-                        await updatePageMutation.mutateAsync({
-                            param: { pageId: selectedPage.id },
-                            json: pendingUpdates,
-                        });
-                    }
-                    await archivePageMutation.mutateAsync({ param: { pageId: selectedPage.id } });
-                } catch {
-                    return;
-                }
-                setPages((current) => current.filter((page) => page.id !== selectedPage.id));
-            } else {
-                updatePage(selectedPage.id, { archived: true });
-            }
-            goHome();
+            await handleArchivePage(selectedPage);
         } else if (action === "delete") {
-            const pendingTimeout = saveTimeouts.current.get(selectedPage.id);
-            if (pendingTimeout !== undefined) {
-                window.clearTimeout(pendingTimeout);
-                saveTimeouts.current.delete(selectedPage.id);
-            }
-            pendingPageUpdates.current.delete(selectedPage.id);
-            if (selectedPage.isPersisted) {
-                try {
-                    await deletePageMutation.mutateAsync({ param: { pageId: selectedPage.id } });
-                } catch {
-                    return;
-                }
-            }
-            setPages((current) => current.filter((page) => page.id !== selectedPage.id));
-            goHome();
+            await handleDeletePage(selectedPage);
         }
     };
 
@@ -761,6 +780,24 @@ const KnowledgeView = () => {
                     onCreateFromTemplate={handleCreatePage}
                     onCreateChild={handleCreateChild}
                     onDropPage={handleDropPage}
+                    onPageAction={(pageId, action) => {
+                        if (action === "feature") {
+                            const target = pages.find((page) => page.id === pageId);
+                            if (target) updatePage(pageId, { favorite: !target.favorite });
+                        } else if (action === "share") {
+                            setSharePageId(pageId);
+                        } else if (action === "duplicate") {
+                            setSelectedPageId(pageId);
+                            const target = pages.find((page) => page.id === pageId);
+                            if (target) void handleDuplicatePage(target);
+                        } else if (action === "archive") {
+                            const target = pages.find((page) => page.id === pageId);
+                            if (target) void handleArchivePage(target);
+                        } else if (action === "delete") {
+                            const target = pages.find((page) => page.id === pageId);
+                            if (target) void handleDeletePage(target);
+                        }
+                    }}
                     onClose={() => setIsSidebarOpen(false)}
                 />
             )}
@@ -857,6 +894,11 @@ const KnowledgeView = () => {
                     </div>
                 </>
             )}
+            <SharePageModal
+                page={(draft?.page.id === sharePageId ? draft.page : null) ?? pages.find((page) => page.id === sharePageId) ?? null}
+                open={sharePageId !== null}
+                onClose={() => setSharePageId(null)}
+            />
 
             {/* {isSearchOpen && (
                 <div role="presentation" onMouseDown={() => setIsSearchOpen(false)} className="absolute inset-0 z-[60] flex items-start justify-center bg-[#14251b]/25 px-4 pt-[14vh] backdrop-blur-[2px]">

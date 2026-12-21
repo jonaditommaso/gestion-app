@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, Check, ChevronRight, Menu, MoreHorizontal, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { Archive, ArrowLeft, Check, ChevronRight, Copy, Menu, MoreHorizontal, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Share2, Star, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { KnowledgePage } from "../../mocks/knowledgeData";
 
-export type PageHeaderAction = "duplicate" | "pin" | "template" | "archive" | "delete";
+export type PageHeaderAction = "duplicate" | "pin" | "share" | "template" | "archive" | "delete";
 
 type PageHeaderProps = {
     page: KnowledgePage;
@@ -87,12 +87,13 @@ const PageHeader = ({ page, breadcrumbs, pinned, connectedCount, panelOpen, side
                                 </button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-52 rounded-xl border-border p-1.5">
-                                <DropdownMenuItem onSelect={() => onAction("pin")} className="rounded-lg py-2 text-[10px]">{pinned ? t("page-actions.unpin") : t("page-actions.pin")}</DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => onAction("duplicate")} className="rounded-lg py-2 text-[10px]">{t("page-actions.duplicate")}</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => onAction("pin")} className="rounded-lg py-2 text-[10px] cursor-pointer hover:bg-background transition-all duration-200"><Star className={`mr-2 h-3.5 w-3.5 ${pinned ? "fill-current" : ""}`} />{pinned ? t("page-actions.unfeature") : t("page-actions.feature")}</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => onAction("duplicate")} className="rounded-lg py-2 text-[10px] cursor-pointer hover:bg-background transition-all duration-200"><Copy className="mr-2 h-3.5 w-3.5" />{t("page-actions.duplicate")}</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => onAction("share")} disabled={!page.isPersisted} className="rounded-lg py-2 text-[10px] cursor-pointer hover:bg-background transition-all duration-200"><Share2 className="mr-2 h-3.5 w-3.5" />{t("page-actions.share")}</DropdownMenuItem>
                                 {/* <DropdownMenuItem onSelect={() => onAction("template")} className="rounded-lg py-2 text-[10px]">{t("page-actions.save-template")}</DropdownMenuItem> */}
                                 <DropdownMenuSeparator className="bg-border" />
-                                <DropdownMenuItem onSelect={() => setConfirmArchive(true)} className="rounded-lg py-2 text-[10px]">{t("page-actions.archive")}</DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => setConfirmDelete(true)} className="rounded-lg py-2 text-[10px] text-red-600 focus:text-red-700">{t("page-actions.delete")}</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => setConfirmArchive(true)} className="rounded-lg py-2 text-[10px] cursor-pointer hover:bg-background transition-all duration-200"><Archive className="mr-2 h-3.5 w-3.5" />{t("page-actions.archive")}</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => setConfirmDelete(true)} className="rounded-lg py-2 text-[10px] text-red-600 focus:text-red-700 cursor-pointer hover:bg-background transition-all duration-200 "><Trash2 className="mr-2 h-3.5 w-3.5" />{t("page-actions.delete")}</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>

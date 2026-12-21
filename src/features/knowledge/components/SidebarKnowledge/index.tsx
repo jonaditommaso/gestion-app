@@ -23,6 +23,7 @@ type SidebarKnowledgeProps = {
     onCreateFromTemplate: (template: KnowledgeTemplate, parentId?: string, projectName?: string, categoryId?: string | null) => void;
     onCreateChild: (parentId: string) => void;
     onDropPage: (draggedId: string, targetId: string) => void;
+    onPageAction: (pageId: string, action: "feature" | "duplicate" | "share" | "archive" | "delete") => void;
     onClose: () => void;
 };
 
@@ -41,6 +42,7 @@ const SidebarKnowledge = ({
     onCreateFromTemplate,
     onCreateChild,
     onDropPage,
+    onPageAction,
     onClose,
 }: SidebarKnowledgeProps) => {
     const t = useTranslations("landing.docs.knowledge");
@@ -113,6 +115,7 @@ const SidebarKnowledge = ({
                             onSelectPage={onSelectPage}
                             onCreateChild={onCreateChild}
                             onDropPage={onDropPage}
+                            onPageAction={onPageAction}
                             onClose={onClose}
                         />
                     </div>

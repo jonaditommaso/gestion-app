@@ -902,8 +902,11 @@
                     "copy-link": "Copia link",
                     "link-copied": "Link copiato",
                     "copy-error": "Impossibile copiare il link",
-                    "pin": "Metti in evidenza",
+                    "pin": "In evidenza",
                     "unpin": "Rimuovi dai preferiti",
+                    "feature": "In evidenza",
+                    "unfeature": "Rimuovi dai preferiti",
+                    "share": "Condividi pagina",
                     "duplicate": "Duplica pagina",
                     "copy-prefix": "Copia di {title}",
                     "copy-suffix": "copia",
@@ -918,6 +921,19 @@
                     "delete-description": "Eliminare “{title}”? Questa azione riguarda solo i dati mock.",
                     "archive-title": "Archivia pagina",
                     "archive-description": "“{title}” non apparirà più nell'albero attivo."
+                },
+                "share": {
+                    "title": "Condividi pagina",
+                    "permission": "Permesso",
+                    "viewer": "Visualizzatore",
+                    "editor": "Editor",
+                    "editor-disabled": "Editor è disponibile solo per gli utenti già membri della pagina.",
+                    "message-placeholder": "Aggiungi un messaggio (facoltativo)",
+                    "send": "Invia",
+                    "cancel": "Annulla",
+                    "no-members": "Nessun membro del team disponibile",
+                    "shared": "Pagina condivisa",
+                    "share-error": "Impossibile condividere la pagina"
                 },
                 "home": {
                     "eyebrow": "Conoscenza condivisa",

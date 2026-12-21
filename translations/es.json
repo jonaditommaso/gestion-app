@@ -787,7 +787,7 @@
                 "close-sidebar": "Cerrar biblioteca",
                 "open-sidebar": "Abrir biblioteca",
                 "home-label": "Inicio",
-                "pinned": "Fijadas",
+                "pinned": "Destacadas",
                 "sidebar": {
                     "expand": "Expandir barra lateral",
                     "collapse": "Contraer barra lateral",
@@ -894,8 +894,11 @@
                     "copy-link": "Copiar link",
                     "link-copied": "Link copiado",
                     "copy-error": "No se pudo copiar el link",
-                    "pin": "Fijar página",
-                    "unpin": "Desfijar página",
+                    "pin": "Destacar página",
+                    "unpin": "Dejar de destacar",
+                    "feature": "Destacar página",
+                    "unfeature": "Dejar de destacar",
+                    "share": "Compartir página",
                     "duplicate": "Duplicar página",
                     "copy-prefix": "Copia de {title}",
                     "copy-suffix": "copia",
@@ -910,6 +913,19 @@
                     "delete-description": "¿Querés eliminar “{title}”? Esta acción solo afecta el mock.",
                     "archive-title": "Archivar página",
                     "archive-description": "La página “{title}” dejará de aparecer en el árbol activo."
+                },
+                "share": {
+                    "title": "Compartir página",
+                    "permission": "Permiso",
+                    "viewer": "Visualizador",
+                    "editor": "Editor",
+                    "editor-disabled": "Editor solo está disponible para usuarios que ya sean miembros de la página.",
+                    "message-placeholder": "Agregar un mensaje (opcional)",
+                    "send": "Enviar",
+                    "cancel": "Cancelar",
+                    "no-members": "No hay miembros del equipo disponibles",
+                    "shared": "Página compartida",
+                    "share-error": "No se pudo compartir la página"
                 },
                 "home": {
                     "eyebrow": "Conocimiento compartido",

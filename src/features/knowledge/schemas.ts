@@ -52,6 +52,19 @@ export const updateKnowledgePageMemberSchema = z.object({
     role: z.enum(["OWNER", "EDITOR", "VIEWER"]),
 });
 
+export const shareKnowledgePageSchema = z.object({
+    pageId: z.string().trim().min(1),
+    pageTitle: z.string().trim().min(1),
+    recipients: z.array(z.object({
+        userId: z.string().trim().min(1),
+        name: z.string().trim().min(1),
+        email: z.string().trim().email(),
+        role: z.enum(["EDITOR", "VIEWER"]),
+    })).min(1),
+    message: z.string().trim().optional(),
+    locale: z.enum(["es", "en", "it"]),
+});
+
 export const addKnowledgePageParticipantsSchema = z.object({
     participants: z.array(z.object({
         memberId: z.string().trim().min(1),

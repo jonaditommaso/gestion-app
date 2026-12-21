@@ -894,8 +894,11 @@
                     "copy-link": "Copy link",
                     "link-copied": "Link copied",
                     "copy-error": "Could not copy the link",
-                    "pin": "Pin page",
-                    "unpin": "Unpin page",
+                    "pin": "Feature page",
+                    "unpin": "Remove featured",
+                    "feature": "Feature page",
+                    "unfeature": "Remove featured",
+                    "share": "Share page",
                     "duplicate": "Duplicate page",
                     "copy-prefix": "Copy of {title}",
                     "copy-suffix": "copy",
@@ -910,6 +913,19 @@
                     "delete-description": "Delete “{title}”? This only affects the mock data.",
                     "archive-title": "Archive page",
                     "archive-description": "“{title}” will leave the active page tree."
+                },
+                "share": {
+                    "title": "Share page",
+                    "permission": "Permission",
+                    "viewer": "Viewer",
+                    "editor": "Editor",
+                    "editor-disabled": "Editor is available only for users who are already page members.",
+                    "message-placeholder": "Add a message (optional)",
+                    "send": "Send",
+                    "cancel": "Cancel",
+                    "no-members": "No team members available",
+                    "shared": "Page shared",
+                    "share-error": "Could not share the page"
                 },
                 "home": {
                     "eyebrow": "Shared knowledge",

@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { ID, Query, Databases } from "node-appwrite";
-import { DATABASE_ID, MEMBERSHIPS_ID, PAGES_ASSIGNEES_ID, PAGES_CATEGORIES_ID, PAGES_ID, PAGES_MEMBERS_ID, PAGES_PARTICIPANTS_ID, ROLES_PERMISSIONS_ID } from "@/config";
+import { DATABASE_ID, MEMBERSHIPS_ID, MESSAGES_ID, PAGES_ASSIGNEES_ID, PAGES_CATEGORIES_ID, PAGES_ID, PAGES_MEMBERS_ID, PAGES_PARTICIPANTS_ID, ROLES_PERMISSIONS_ID } from "@/config";
 import { getActiveContext } from "@/features/team/server/utils";
 import { sessionMiddleware, demoGuard } from "@/lib/session-middleware";
 import {
@@ -12,6 +12,7 @@ import {
     addKnowledgePageMembersSchema,
     updateKnowledgePageMemberSchema,
     addKnowledgePageParticipantsSchema,
+    shareKnowledgePageSchema,
 } from "../schemas";
 import type { KnowledgePageCategoryDocument, KnowledgePageDocument, KnowledgePageMemberDocument, KnowledgePageParticipantDocument, KnowledgePageAssigneeDocument } from "../types";
 import { DEFAULT_ROLE_PERMISSIONS, PERMISSIONS, type RoleType } from "@/features/roles/constants";
@@ -440,6 +441,93 @@ const app = new Hono()
                 { role },
             );
             return ctx.json({ data: updated });
+        },
+    )
+    .post(
+        "/share",
+        sessionMiddleware,
+        demoGuard,
+        zValidator("json", shareKnowledgePageSchema),
+        async (ctx) => {
+            const user = ctx.get("user");
+            const databases = ctx.get("databases");
+            const context = await getActiveContext(user, ctx.get("activeOrgId"));
+            if (!context) return ctx.json({ error: "No active organization" }, 400);
+
+            const { pageId, pageTitle, recipients, message, locale } = ctx.req.valid("json");
+            const pages = await databases.listDocuments<KnowledgePageDocument>(
+                DATABASE_ID,
+                PAGES_ID,
+                [
+                    Query.equal("$id", pageId),
+                    Query.equal("teamId", context.org.appwriteTeamId),
+                    Query.limit(1),
+                ],
+            );
+            const page = pages.documents[0];
+            if (!page) return ctx.json({ error: "Page not found" }, 404);
+
+            const origin = ctx.req.header("origin") || ctx.req.header("referer")?.replace(/\/$/, "") || "";
+            const pageLink = `${origin}/knowledge?page=${encodeURIComponent(pageId)}`;
+            const shareHeaders: Record<"es" | "en" | "it", (name: string) => string> = {
+                es: (name) => `${name} te ha compartido una página`,
+                en: (name) => `${name} shared a page with you`,
+                it: (name) => `${name} ha condiviso una pagina con te`,
+            };
+
+            await Promise.all(recipients.map(async (recipient) => {
+                const existingMembers = await databases.listDocuments<KnowledgePageMemberDocument>(
+                    DATABASE_ID,
+                    PAGES_MEMBERS_ID,
+                    [
+                        Query.equal("teamId", context.org.appwriteTeamId),
+                        Query.equal("userId", recipient.userId),
+                        Query.limit(1),
+                    ],
+                );
+                const existingMember = existingMembers.documents[0];
+                if (existingMember) {
+                    await databases.updateDocument<KnowledgePageMemberDocument>(
+                        DATABASE_ID,
+                        PAGES_MEMBERS_ID,
+                        existingMember.$id,
+                        { role: recipient.role },
+                    );
+                } else {
+                    await databases.createDocument<KnowledgePageMemberDocument>(
+                        DATABASE_ID,
+                        PAGES_MEMBERS_ID,
+                        ID.unique(),
+                        {
+                            teamId: context.org.appwriteTeamId,
+                            userId: recipient.userId,
+                            name: recipient.name,
+                            email: recipient.email,
+                            role: recipient.role,
+                            avatarId: null,
+                        },
+                    );
+                }
+
+                const header = shareHeaders[locale](user.name);
+                const messageContent = message?.trim()
+                    ? `📄 ${header}: "${pageTitle}"\n\n💬 "${message.trim()}"\n\n🔗 ${pageLink}`
+                    : `📄 ${header}: "${pageTitle}"\n\n🔗 ${pageLink}`;
+                await databases.createDocument(
+                    DATABASE_ID,
+                    MESSAGES_ID,
+                    ID.unique(),
+                    {
+                        read: false,
+                        content: messageContent,
+                        to: recipient.userId,
+                        from: user.$id,
+                        userId: user.$id,
+                    },
+                );
+            }));
+
+            return ctx.json({ data: { shared: recipients.length } });
         },
     )
     .get(

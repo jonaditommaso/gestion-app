@@ -14,10 +14,11 @@ type PageTreeProps = {
     onSelectPage: (id: string) => void;
     onCreateChild: (parentId: string) => void;
     onDropPage: (draggedId: string, targetId: string) => void;
+    onPageAction: (pageId: string, action: "feature" | "duplicate" | "share" | "archive" | "delete") => void;
     onClose: () => void;
 };
 
-const PageTree = ({ pages, pinnedPageIds, activePageId, searchQuery, onSelectPage, onCreateChild, onDropPage, onClose }: PageTreeProps) => {
+const PageTree = ({ pages, pinnedPageIds, activePageId, searchQuery, onSelectPage, onCreateChild, onDropPage, onPageAction, onClose }: PageTreeProps) => {
     const t = useTranslations("landing.docs.knowledge");
     const [pinnedExpanded, setPinnedExpanded] = useState(true);
     const filteredPages = useMemo(() => {
@@ -58,6 +59,7 @@ const PageTree = ({ pages, pinnedPageIds, activePageId, searchQuery, onSelectPag
                                     onSelect={onSelectPage}
                                     onCreateChild={onCreateChild}
                                     onDropPage={onDropPage}
+                                    onPageAction={onPageAction}
                                     onClose={onClose}
                                     expandLabel={t("tree.expand")}
                                     collapseLabel={t("tree.collapse")}
@@ -80,6 +82,7 @@ const PageTree = ({ pages, pinnedPageIds, activePageId, searchQuery, onSelectPag
                             onSelect={onSelectPage}
                             onCreateChild={onCreateChild}
                             onDropPage={onDropPage}
+                            onPageAction={onPageAction}
                             onClose={onClose}
                             expandLabel={t("tree.expand")}
                             collapseLabel={t("tree.collapse")}
