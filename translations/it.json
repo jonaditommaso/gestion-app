@@ -905,6 +905,7 @@
                     "pin": "Metti in evidenza",
                     "unpin": "Rimuovi dai preferiti",
                     "duplicate": "Duplica pagina",
+                    "copy-prefix": "Copia di {title}",
                     "copy-suffix": "copia",
                     "save-template": "Salva come modello",
                     "template-saved": "Pagina salvata come modello",

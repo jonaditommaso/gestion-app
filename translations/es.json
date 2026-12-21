@@ -897,6 +897,7 @@
                     "pin": "Fijar página",
                     "unpin": "Desfijar página",
                     "duplicate": "Duplicar página",
+                    "copy-prefix": "Copia de {title}",
                     "copy-suffix": "copia",
                     "save-template": "Guardar como plantilla",
                     "template-saved": "Página guardada como plantilla",

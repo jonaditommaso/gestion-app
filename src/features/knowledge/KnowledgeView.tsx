@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 import SidebarKnowledge from "./components/SidebarKnowledge";
 import PageEditor from "./views/PageView/PageEditor";
 import PageHeader, { type PageHeaderAction } from "./views/PageView/PageHeader";
@@ -68,6 +67,12 @@ const parsePageContent = (content: string): EditorBlock[] => {
 
     return [{ id: "page-content", type: "paragraph", text: content }];
 };
+
+const cloneEditorBlocks = (blocks: EditorBlock[]): EditorBlock[] => blocks.map((block) => ({
+    ...block,
+    task: block.task ? { ...block.task } : undefined,
+    children: block.children ? cloneEditorBlocks(block.children) : undefined,
+}));
 
 const toKnowledgePage = (document: KnowledgePageDocument, author: string): KnowledgePage => {
     const blocks = parsePageContent(document.content);
@@ -342,7 +347,14 @@ const KnowledgeView = () => {
 
             if (draftPersistenceStateRef.current === "idle") {
                 const hasLinkChange = updates.linkedTaskIds !== undefined || updates.linkedDealIds !== undefined;
-                if (hasRealDraftEdit(currentDraft, nextPage.title, nextPage.blocks) || hasLinkChange) {
+                const hasFavoriteChange = updates.favorite !== undefined;
+                if (hasRealDraftEdit(currentDraft, nextPage.title, nextPage.blocks) || hasLinkChange || hasFavoriteChange) {
+                    if (hasFavoriteChange) {
+                        pendingPageUpdates.current.set(pageId, {
+                            ...pendingPageUpdates.current.get(pageId),
+                            isFeatured: nextPage.favorite,
+                        });
+                    }
                     persistDraft(nextPage);
                 }
             } else if (draftPersistenceStateRef.current === "creating") {
@@ -591,27 +603,29 @@ const KnowledgeView = () => {
     const handlePageAction = async (action: PageHeaderAction) => {
         if (!selectedPage) return;
         if (draftRef.current?.page.id === selectedPage.id) {
+            if (action === "pin") {
+                updatePage(selectedPage.id, { favorite: !selectedPage.favorite });
+                return;
+            }
             if (action === "archive" || action === "delete") {
                 draftRef.current = null;
                 setDraft(null);
                 draftPersistenceStateRef.current = "idle";
                 pendingPageUpdates.current.delete(selectedPage.id);
                 goHome();
+                return;
             }
-            return;
+            // Save as template is intentionally disabled for now.
+            if (action === "template") return;
         }
-        if (action === "copy") {
-            void navigator.clipboard.writeText(window.location.href)
-                .then(() => toast.success(t("page-actions.link-copied")))
-                .catch(() => toast.error(t("page-actions.copy-error")));
-        } else if (action === "duplicate") {
+        if (action === "duplicate") {
             const duplicate: KnowledgePage = {
                 ...selectedPage,
                 id: `page-${Date.now()}`,
                 isPersisted: false,
-                title: `${selectedPage.title} · ${t("page-actions.copy-suffix")}`,
+                title: t("page-actions.copy-prefix", { title: selectedPage.title }),
                 updated: "today",
-                blocks: selectedPage.blocks.map((block, index) => ({ ...block, id: `duplicate-${Date.now()}-${index}`, task: block.task ? { ...block.task } : undefined })),
+                blocks: cloneEditorBlocks(selectedPage.blocks),
                 tags: [...selectedPage.tags],
                 linkedTaskIds: [...selectedPage.linkedTaskIds],
                 linkedDealIds: [...(selectedPage.linkedDealIds ?? [])],
@@ -620,12 +634,49 @@ const KnowledgeView = () => {
                 versions: [],
                 favorite: false,
             };
-            setPages((current) => [...current, duplicate]);
-            openPage(duplicate.id);
+
+            if (isDemo) {
+                setPages((current) => [...current, duplicate]);
+                showPage(duplicate);
+                return;
+            }
+
+            if (!selectedPage.isPersisted) {
+                setPages((current) => [...current, duplicate]);
+                showPage(duplicate);
+                return;
+            }
+
+            const duplicateId = crypto.randomUUID();
+            try {
+                const { data } = await createPageMutation.mutateAsync({
+                    json: {
+                        pageId: duplicateId,
+                        title: duplicate.title,
+                        content: JSON.stringify(duplicate.blocks),
+                        status: selectedPage.status === "published" ? "PUBLISHED" : selectedPage.status === "review" ? "REVIEW" : "DRAFT",
+                        parentId: selectedPage.parentId,
+                        categoryId: selectedPage.categoryId,
+                        tasksIds: duplicate.linkedTaskIds,
+                        dealsIds: duplicate.linkedDealIds ?? [],
+                    },
+                });
+                const serverDuplicate = {
+                    ...toKnowledgePage(data, t("you")),
+                    ...duplicate,
+                    id: data.$id,
+                    isPersisted: true,
+                    parentId: data.parentId ?? undefined,
+                };
+                setPages((current) => [...current, serverDuplicate]);
+                showPage(serverDuplicate);
+            } catch {
+                return;
+            }
         } else if (action === "pin") {
             handleToggleFavorite(selectedPage.id);
-        } else if (action === "template") {
-            toast.success(t("page-actions.template-saved"));
+        // } else if (action === "template") {
+        //     toast.success(t("page-actions.template-saved"));
         } else if (action === "archive") {
             const pendingTimeout = saveTimeouts.current.get(selectedPage.id);
             if (pendingTimeout !== undefined) {
@@ -634,6 +685,11 @@ const KnowledgeView = () => {
             }
             const pendingUpdates = pendingPageUpdates.current.get(selectedPage.id);
             pendingPageUpdates.current.delete(selectedPage.id);
+            if (isDemo) {
+                setPages((current) => current.filter((page) => page.id !== selectedPage.id));
+                goHome();
+                return;
+            }
             if (selectedPage.isPersisted) {
                 try {
                     if (pendingUpdates) {

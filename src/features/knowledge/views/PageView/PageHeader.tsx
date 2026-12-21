@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { KnowledgePage } from "../../mocks/knowledgeData";
 
-export type PageHeaderAction = "copy" | "duplicate" | "pin" | "template" | "archive" | "delete";
+export type PageHeaderAction = "duplicate" | "pin" | "template" | "archive" | "delete";
 
 type PageHeaderProps = {
     page: KnowledgePage;
@@ -87,10 +87,9 @@ const PageHeader = ({ page, breadcrumbs, pinned, connectedCount, panelOpen, side
                                 </button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-52 rounded-xl border-border p-1.5">
-                                <DropdownMenuItem onSelect={() => onAction("copy")} className="rounded-lg py-2 text-[10px]">{t("page-actions.copy-link")}</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => onAction("pin")} className="rounded-lg py-2 text-[10px]">{pinned ? t("page-actions.unpin") : t("page-actions.pin")}</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => onAction("duplicate")} className="rounded-lg py-2 text-[10px]">{t("page-actions.duplicate")}</DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => onAction("template")} className="rounded-lg py-2 text-[10px]">{t("page-actions.save-template")}</DropdownMenuItem>
+                                {/* <DropdownMenuItem onSelect={() => onAction("template")} className="rounded-lg py-2 text-[10px]">{t("page-actions.save-template")}</DropdownMenuItem> */}
                                 <DropdownMenuSeparator className="bg-border" />
                                 <DropdownMenuItem onSelect={() => setConfirmArchive(true)} className="rounded-lg py-2 text-[10px]">{t("page-actions.archive")}</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => setConfirmDelete(true)} className="rounded-lg py-2 text-[10px] text-red-600 focus:text-red-700">{t("page-actions.delete")}</DropdownMenuItem>

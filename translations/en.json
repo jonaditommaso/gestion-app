@@ -897,6 +897,7 @@
                     "pin": "Pin page",
                     "unpin": "Unpin page",
                     "duplicate": "Duplicate page",
+                    "copy-prefix": "Copy of {title}",
                     "copy-suffix": "copy",
                     "save-template": "Save as template",
                     "template-saved": "Page saved as a template",
