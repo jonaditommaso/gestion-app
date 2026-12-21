@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent } from "react";
+import { useTranslations } from "next-intl";
 import { Separator } from "@/components/ui/separator";
 import TextFormatting from "./TextFormatting";
 import ListActions from "./ListActions";
@@ -20,6 +21,7 @@ const HorizontalToolbar = ({
     memberOptions = [],
     onImageUpload,
 }: HorizontalToolbarProps) => {
+    const t = useTranslations("landing.docs.knowledge.editor");
     const [activeFormats, setActiveFormats] = useState({
         bold: false,
         italic: false,
@@ -27,6 +29,7 @@ const HorizontalToolbar = ({
         code: false,
     });
     const [currentColor, setCurrentColor] = useState("default");
+    const [isChecklistActive, setIsChecklistActive] = useState(false);
 
     const getEditor = (): HTMLDivElement | null =>
         document.querySelector<HTMLDivElement>(`[data-rich-text-editor="${editorId}"]`);
@@ -39,11 +42,15 @@ const HorizontalToolbar = ({
         const selection = window.getSelection();
         let isCode = false;
         let detectedColor = "default";
+        let isInsideChecklist = false;
 
         if (selection && selection.rangeCount > 0) {
             let node = selection.anchorNode;
             while (node && node !== getEditor()) {
                 if (node.nodeName === "CODE") isCode = true;
+                if (node instanceof HTMLElement && node.hasAttribute("data-knowledge-checklist-item")) {
+                    isInsideChecklist = true;
+                }
                 if (node instanceof HTMLElement) {
                     if (node.nodeName === "FONT" && node.hasAttribute("color")) {
                         detectedColor = node.getAttribute("color")?.toLowerCase() ?? "default";
@@ -58,6 +65,7 @@ const HorizontalToolbar = ({
         }
 
         setCurrentColor(detectedColor);
+        setIsChecklistActive(isInsideChecklist);
         setActiveFormats({
             bold: document.queryCommandState("bold"),
             italic: document.queryCommandState("italic"),
@@ -180,6 +188,36 @@ const HorizontalToolbar = ({
     const insertChecklist = () => {
         const editor = getEditor();
         if (!editor) return;
+        if (isChecklistActive) {
+            const selection = window.getSelection();
+            const anchor = selection?.anchorNode;
+            const anchorElement = anchor instanceof HTMLElement ? anchor : anchor?.parentElement;
+            const item = anchorElement?.closest<HTMLElement>("[data-knowledge-checklist-item]");
+            const checklist = item?.closest<HTMLElement>("[data-knowledge-checklist]");
+            if (checklist) {
+                const paragraphs: HTMLParagraphElement[] = [];
+                checklist.querySelectorAll<HTMLElement>("[data-knowledge-checklist-item]").forEach((row) => {
+                    const text = row.querySelector<HTMLElement>("[data-knowledge-checklist-text]");
+                    const paragraph = document.createElement("p");
+                    paragraph.textContent = text?.textContent?.replace(/\u200B/g, "").trim() ?? "";
+                    paragraphs.push(paragraph);
+                });
+                paragraphs.forEach((paragraph) => checklist.before(paragraph));
+                checklist.remove();
+
+                const paragraph = paragraphs[paragraphs.length - 1];
+                if (paragraph) {
+                    const range = document.createRange();
+                    range.selectNodeContents(paragraph);
+                    range.collapse(false);
+                    selection?.removeAllRanges();
+                    selection?.addRange(range);
+                }
+                setIsChecklistActive(false);
+                notifyEditor();
+                return;
+            }
+        }
         editor.focus();
         const selection = window.getSelection();
         const range = selection && selection.rangeCount > 0
@@ -195,22 +233,34 @@ const HorizontalToolbar = ({
         checklist.setAttribute("data-knowledge-checklist", "true");
         const item = document.createElement("label");
         item.setAttribute("data-knowledge-checklist-item", "true");
-        item.className = "flex items-center gap-2 py-1";
+        item.className = "group/checklist-item flex items-center gap-2 py-1";
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.className = "size-4 shrink-0 accent-primary";
         const text = document.createElement("span");
-        text.textContent = "\u00A0";
-        item.append(checkbox, text);
+        text.className = "min-w-0 flex-1 outline-none";
+        text.setAttribute("data-knowledge-checklist-text", "true");
+        text.setAttribute("contenteditable", "true");
+        text.textContent = "\u200B";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.setAttribute("data-delete-knowledge-checklist-item", "true");
+        remove.setAttribute("contenteditable", "false");
+        remove.setAttribute("aria-label", t("delete-checklist-item"));
+        remove.className = "ml-auto flex size-8 shrink-0 items-center justify-center rounded-md text-lg leading-none text-muted-foreground/70 transition-colors hover:bg-muted hover:text-destructive";
+        remove.textContent = "\u00D7";
+        item.append(checkbox, text, remove);
         checklist.appendChild(item);
         range.insertNode(checklist);
         notifyEditor();
 
         const cursorRange = document.createRange();
-        cursorRange.setStart(text, 0);
+        cursorRange.setStart(text, 1);
         cursorRange.setEnd(text, 1);
         selection?.removeAllRanges();
         selection?.addRange(cursorRange);
+        text.focus();
+        setIsChecklistActive(true);
     };
     const handleImage = () => document.getElementById(`${editorId}-image-input`)?.click();
 
@@ -236,6 +286,7 @@ const HorizontalToolbar = ({
                 onBulletList={() => applyFormat("insertUnorderedList")}
                 onOrderedList={() => applyFormat("insertOrderedList")}
                 onChecklist={insertChecklist}
+                isChecklistActive={isChecklistActive}
             />
             <Separator orientation="vertical" className="mx-1 h-7" />
             <MediaActions

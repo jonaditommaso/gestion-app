@@ -19,15 +19,15 @@ const escapeHtml = (value: string): string => value
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const childrenToHtml = (children: EditorBlock[] | undefined): string => {
+const childrenToHtml = (children: EditorBlock[] | undefined, deleteLabel: string): string => {
     if (!children || children.length === 0) return "";
 
     return children.map((child) => {
         if (child.type === "h2") return `<h2>${escapeHtml(child.text ?? "")}</h2>`;
         if (child.type === "h3") return `<h3>${escapeHtml(child.text ?? "")}</h3>`;
-        if (child.type === "bulletedList") return `<ul><li>${escapeHtml(child.text ?? "")}${childrenToHtml(child.children)}</li></ul>`;
-        if (child.type === "numberedList") return `<ol><li>${escapeHtml(child.text ?? "")}${childrenToHtml(child.children)}</li></ol>`;
-        if (child.type === "checklist") return `<label data-knowledge-checklist-item="true"><input type="checkbox"${child.checked ? " checked" : ""}> <span>${escapeHtml(child.text ?? "")}</span></label>`;
+        if (child.type === "bulletedList") return `<ul><li>${escapeHtml(child.text ?? "")}${childrenToHtml(child.children, deleteLabel)}</li></ul>`;
+        if (child.type === "numberedList") return `<ol><li>${escapeHtml(child.text ?? "")}${childrenToHtml(child.children, deleteLabel)}</li></ol>`;
+        if (child.type === "checklist") return `<label data-knowledge-checklist-item="true" class="group/checklist-item flex items-center gap-2 py-1${child.checked ? " opacity-60" : ""}"><input type="checkbox"${child.checked ? " checked" : ""} class="size-4 shrink-0 accent-primary"> <span data-knowledge-checklist-text="true" contenteditable="true" class="min-w-0 flex-1 outline-none${child.checked ? " line-through text-muted-foreground opacity-50" : ""}" style="${child.checked ? "text-decoration: line-through; color: var(--muted-foreground);" : "text-decoration: none;"}">${escapeHtml(child.text ?? "")}</span><button type="button" data-delete-knowledge-checklist-item="true" contenteditable="false" aria-label="${escapeHtml(deleteLabel)}" class="ml-auto flex size-8 shrink-0 items-center justify-center rounded-md text-lg leading-none text-muted-foreground/70 transition-colors hover:bg-muted hover:text-destructive">\u00D7</button></label>`;
         if (child.type === "divider") return "<hr>";
         if (child.type === "image") return `<img src="${escapeHtml(child.text ?? "")}" alt="">`;
         if (child.type === "quote") return `<blockquote>${escapeHtml(child.text ?? "")}</blockquote>`;
@@ -36,7 +36,7 @@ const childrenToHtml = (children: EditorBlock[] | undefined): string => {
     }).join("");
 };
 
-const blocksToHtml = (blocks: EditorBlock[]): string => {
+const blocksToHtml = (blocks: EditorBlock[], deleteLabel: string): string => {
     if (blocks.length === 1 && blocks[0].type === "paragraph") {
         const text = blocks[0].text ?? "";
         const meetingMarker = 'data-knowledge-document-type="meeting"';
@@ -54,11 +54,11 @@ const blocksToHtml = (blocks: EditorBlock[]): string => {
 
         if (block.type === "h2") html.push(`<h2>${escapeHtml(text)}</h2>`);
         else if (block.type === "h3") html.push(`<h3>${escapeHtml(text)}</h3>`);
-        else if (block.type === "bulletedList") html.push(`<ul><li>${escapeHtml(text)}${childrenToHtml(block.children)}</li></ul>`);
-        else if (block.type === "numberedList") html.push(`<ol><li>${escapeHtml(text)}${childrenToHtml(block.children)}</li></ol>`);
+        else if (block.type === "bulletedList") html.push(`<ul><li>${escapeHtml(text)}${childrenToHtml(block.children, deleteLabel)}</li></ul>`);
+        else if (block.type === "numberedList") html.push(`<ol><li>${escapeHtml(text)}${childrenToHtml(block.children, deleteLabel)}</li></ol>`);
         else if (block.type === "checklist") {
             if (index === 0 || blocks[index - 1]?.type !== "checklist") html.push('<div data-knowledge-checklist="true">');
-            html.push(`<label data-knowledge-checklist-item="true" class="flex items-center gap-2 py-1"><input type="checkbox"${block.checked ? " checked" : ""} class="size-4 shrink-0 accent-primary"> <span>${escapeHtml(text)}</span></label>`);
+            html.push(`<label data-knowledge-checklist-item="true" class="group/checklist-item flex items-center gap-2 py-1${block.checked ? " opacity-60" : ""}"><input type="checkbox"${block.checked ? " checked" : ""} class="size-4 shrink-0 accent-primary"> <span data-knowledge-checklist-text="true" contenteditable="true" class="min-w-0 flex-1 outline-none${block.checked ? " line-through text-muted-foreground opacity-50" : ""}" style="${block.checked ? "text-decoration: line-through; color: var(--muted-foreground);" : "text-decoration: none;"}">${escapeHtml(text)}</span><button type="button" data-delete-knowledge-checklist-item="true" contenteditable="false" aria-label="${escapeHtml(deleteLabel)}" class="ml-auto flex size-8 shrink-0 items-center justify-center rounded-md text-lg leading-none text-muted-foreground/70 transition-colors hover:bg-muted hover:text-destructive">\u00D7</button></label>`);
             if (index === blocks.length - 1 || blocks[index + 1]?.type !== "checklist") html.push("</div>");
         }
         else if (block.type === "quote") html.push(`<blockquote>${escapeHtml(text)}</blockquote>`);
@@ -98,7 +98,7 @@ const htmlToBlocks = (html: string, documentType: KnowledgePage["documentType"])
                     id: `block-${Date.now()}-${blockIndex++}`,
                     type: "checklist",
                     checked: checkbox.checked,
-                    text: label?.querySelector("span")?.textContent ?? label?.textContent?.trim() ?? "",
+                    text: (label?.querySelector("span")?.textContent ?? label?.textContent ?? "").replace(/\u200B/g, "").trim(),
                 });
             });
         } else if (node.matches("[data-linked-task-block]")) {
@@ -131,7 +131,7 @@ const htmlToBlocks = (html: string, documentType: KnowledgePage["documentType"])
                         id: `block-${Date.now()}-${blockIndex++}`,
                         type: "checklist",
                         checked: checkbox.checked,
-                        text: label?.querySelector("span")?.textContent ?? label?.textContent?.trim() ?? "",
+                        text: (label?.querySelector("span")?.textContent ?? label?.textContent ?? "").replace(/\u200B/g, "").trim(),
                     });
                 });
             } else if (node.innerHTML.trim()) {
@@ -190,7 +190,7 @@ const PageEditor = ({
                 editorId={`knowledge-editor-${page.id}`}
                 hideToolbar
                 showChecklist
-                value={blocksToHtml(page.blocks)}
+                value={blocksToHtml(page.blocks, t("delete-checklist-item"))}
                 onChange={(html) => onBlocksChange(htmlToBlocks(html, page.documentType))}
                 placeholder={t("editor.write-placeholder")}
                 className="border-0 rounded-none shadow-none"

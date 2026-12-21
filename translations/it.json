@@ -954,6 +954,7 @@
                     "icon-label": "Emoji della pagina",
                     "edited-by": "Modificato {time} da {author}",
                     "convert-task": "Converti in attività",
+                    "delete-checklist-item": "Elimina elemento",
                     "comment-selection": "Commenta",
                     "comment-placeholder": "Commenta questo testo...",
                     "add-comment": "Aggiungi commento",
