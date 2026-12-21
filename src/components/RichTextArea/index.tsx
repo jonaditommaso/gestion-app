@@ -18,6 +18,7 @@ interface RichTextAreaProps {
     editorClassName?: string
     editorId?: string
     hideToolbar?: boolean
+    showChecklist?: boolean
     memberOptions?: { id: string, name: string }[]
     onImageUpload?: (file: File) => Promise<string>
 }
@@ -30,6 +31,7 @@ const RichTextArea = ({
     editorClassName,
     editorId,
     hideToolbar = false,
+    showChecklist = false,
     onImageUpload,
     memberOptions = []
 }: RichTextAreaProps) => {
@@ -582,7 +584,7 @@ const RichTextArea = ({
                     <ListActions
                         onBulletList={handleBulletList}
                         onOrderedList={handleOrderedList}
-                        onChecklist={handleChecklist}
+                        onChecklist={showChecklist ? handleChecklist : undefined}
                     />
 
                     <Separator orientation="vertical" className="mx-1 h-8" />

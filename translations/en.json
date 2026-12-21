@@ -2830,6 +2830,7 @@
         "text-color": "Text color",
         "bullet-list": "Bullet list",
         "ordered-list": "Ordered list",
+        "items-to-complete": "Items to complete",
         "link": "Link",
         "image": "Image",
         "divider": "Divider",

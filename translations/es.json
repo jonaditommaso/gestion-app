@@ -2832,6 +2832,7 @@
         "text-color": "Color de texto",
         "bullet-list": "Lista",
         "ordered-list": "Lista numerada",
+        "items-to-complete": "Items a completar",
         "link": "Enlace",
         "image": "Imagen",
         "divider": "Separador",

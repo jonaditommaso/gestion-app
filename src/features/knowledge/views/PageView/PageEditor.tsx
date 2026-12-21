@@ -189,6 +189,7 @@ const PageEditor = ({
                 key={page.id}
                 editorId={`knowledge-editor-${page.id}`}
                 hideToolbar
+                showChecklist
                 value={blocksToHtml(page.blocks)}
                 onChange={(html) => onBlocksChange(htmlToBlocks(html, page.documentType))}
                 placeholder={t("editor.write-placeholder")}

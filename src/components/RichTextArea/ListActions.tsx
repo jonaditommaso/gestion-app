@@ -16,7 +16,7 @@ const ListActions = ({ onBulletList, onOrderedList, onChecklist }: ListActionsPr
             <EditorButton icon={List} onClick={onBulletList} translationKey="bullet-list" />
             <EditorButton icon={ListOrdered} onClick={onOrderedList} translationKey="ordered-list" />
             {onChecklist && (
-                <EditorButton icon={ListChecks} onClick={onChecklist} translationKey="checklist" />
+                <EditorButton icon={ListChecks} onClick={onChecklist} translationKey="items-to-complete" />
             )}
         </>
     )
