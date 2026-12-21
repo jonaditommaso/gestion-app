@@ -34,6 +34,7 @@ const RichTextArea = ({
     memberOptions = []
 }: RichTextAreaProps) => {
     const editorRef = useRef<HTMLDivElement>(null)
+    const pendingInternalUpdateRef = useRef<string | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [activeFormats, setActiveFormats] = useState({
         bold: false,
@@ -44,6 +45,11 @@ const RichTextArea = ({
     const [currentColor, setCurrentColor] = useState<string>('default')
 
     useEffect(() => {
+        if (pendingInternalUpdateRef.current !== null) {
+            pendingInternalUpdateRef.current = null
+            return
+        }
+
         if (editorRef.current && editorRef.current.innerHTML !== value) {
             editorRef.current.innerHTML = value || ''
         }
@@ -115,6 +121,12 @@ const RichTextArea = ({
             const html = editorRef.current.innerHTML
             // Si está vacío o solo tiene <br>, considerar como vacío
             const isEmpty = html === '' || html === '<br>' || html === '<div><br></div>'
+            pendingInternalUpdateRef.current = html
+            window.setTimeout(() => {
+                if (pendingInternalUpdateRef.current === html) {
+                    pendingInternalUpdateRef.current = null
+                }
+            }, 0)
             onChange(isEmpty ? '' : html)
         }
     }
