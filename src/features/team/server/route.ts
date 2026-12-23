@@ -133,13 +133,13 @@ const app = new Hono()
                     plan: planUppercase,
                     billingCycle: billingCycle ?? 'MONTHLY',
                     subscriptionStatus,
-                    stripeCustomerId,
-                    stripeSubscriptionId,
-                    nextRenewal,
-                    paymentMethodLast4,
                     cancelAtPeriodEnd,
                     appwriteTeamId: newTeam.$id,
                     isDemo: false,
+                    ...(stripeCustomerId ? { stripeCustomerId } : {}),
+                    ...(stripeSubscriptionId ? { stripeSubscriptionId } : {}),
+                    ...(nextRenewal ? { nextRenewal } : {}),
+                    ...(paymentMethodLast4 ? { paymentMethodLast4 } : {}),
                 }
             );
 
