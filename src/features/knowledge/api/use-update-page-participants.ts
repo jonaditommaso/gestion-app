@@ -19,7 +19,7 @@ export const useUpdatePageParticipants = () => {
             if (!response.ok) throw new Error("Failed to add page participants");
             return response.json();
         },
-        onSuccess: (_data, variables) => {
+        onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: ["knowledge-page-participants"] });
             toast.success(t("added"));
         },
@@ -34,7 +34,7 @@ export const useUpdatePageParticipants = () => {
             if (!response.ok) throw new Error("Failed to remove page participant");
             return response.json();
         },
-        onSuccess: (_data, variables) => {
+        onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: ["knowledge-page-participants"] });
         },
         onError: () => toast.error(t("remove-error")),
