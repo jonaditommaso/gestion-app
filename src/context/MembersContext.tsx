@@ -29,7 +29,10 @@ interface MembersProviderProps {
 }
 
 export const MembersProvider = ({ children, workspaceId }: MembersProviderProps) => {
-    const { data: membersData, isLoading: isMembersLoading } = useGetMembers({ workspaceId });
+    const { data: membersData, isLoading: isMembersLoading } = useGetMembers({
+        workspaceId,
+        enabled: workspaceId !== 'create',
+    });
     const { isDemo } = useAppContext();
     const [memberPhotos, setMemberPhotos] = useState<Record<string, string>>({});
     const [isLoadingPhotos, setIsLoadingPhotos] = useState(false);

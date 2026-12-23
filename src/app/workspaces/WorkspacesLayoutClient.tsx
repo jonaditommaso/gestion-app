@@ -46,7 +46,7 @@ const WorkspacesLayoutClient = ({ children }: WorkspacesLayoutClientProps) => {
         </div>
     );
 
-    if (workspaceId && workspaceId !== 'create') {
+    if (workspaceId) {
         return (
             <MembersProvider workspaceId={workspaceId}>
                 {content}
