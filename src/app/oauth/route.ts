@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
         response.cookies.set(AUTH_COOKIE, session.secret, {
             path: "/",
             httpOnly: true,
-            sameSite: "strict",
+            sameSite: "lax",
             secure: isSecure,
             maxAge: 60 * 60 * 24 * 30,
         });
