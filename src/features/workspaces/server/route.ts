@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import { createWorkspaceSchema, updateWorkspaceSchema } from '../schema';
 import { sessionMiddleware } from '@/lib/session-middleware';
 import { DATABASE_ID, MEMBERS_ID, TASKS_ID, WORKSPACES_ID } from '@/config';
-import { ID, Query } from 'node-appwrite';
+import { ID, Permission, Query, Role } from 'node-appwrite';
 import { MemberRole } from '../members/types';
 import { generateRandomCode } from '@/lib/utils';
 import { getMember } from '../members/utils';
@@ -12,6 +12,7 @@ import { WorkspaceType } from '../types';
 import { getActiveContext } from '@/features/team/server/utils';
 import { planLimits } from '@/features/pricing/plan-limits';
 import { stripGithubTokenFromMetadata } from '@/features/github/server/route';
+import { createAdminClient } from '@/lib/appwrite';
 
 const app = new Hono()
 
@@ -33,6 +34,45 @@ const app = new Hono()
                     Query.equal('teamId', context.org.appwriteTeamId),
                 ]
             );
+
+            const { databases: adminDatabases } = await createAdminClient();
+
+            await Promise.all(workspaces.documents.map(async workspace => {
+                if (workspace.createdBy !== user.$id) return;
+
+                const existingMember = await adminDatabases.listDocuments(
+                    DATABASE_ID,
+                    MEMBERS_ID,
+                    [
+                        Query.equal('workspaceId', workspace.$id),
+                        Query.equal('userId', user.$id),
+                        Query.limit(1),
+                    ]
+                );
+
+                if (existingMember.total > 0) return;
+
+                await adminDatabases.createDocument(
+                    DATABASE_ID,
+                    MEMBERS_ID,
+                    ID.unique(),
+                    {
+                        userId: user.$id,
+                        workspaceId: workspace.$id,
+                        role: MemberRole.ADMIN,
+                        name: user.name,
+                        email: user.email,
+                        avatarId: typeof user.prefs?.image === 'string' && user.prefs.image.length <= 50
+                            ? user.prefs.image
+                            : null,
+                    },
+                    [
+                        Permission.read(Role.user(user.$id)),
+                        Permission.update(Role.user(user.$id)),
+                        Permission.delete(Role.user(user.$id)),
+                    ]
+                );
+            }));
 
             const safeDocuments = workspaces.documents.map(ws => ({
                 ...ws,
@@ -98,7 +138,9 @@ const app = new Hono()
                 }
             );
 
-            await databases.createDocument(
+            const { databases: adminDatabases } = await createAdminClient();
+
+            await adminDatabases.createDocument(
                 DATABASE_ID,
                 MEMBERS_ID,
                 ID.unique(),
@@ -108,8 +150,15 @@ const app = new Hono()
                     role: MemberRole.ADMIN,
                     name: user.name,
                     email: user.email,
-                    avatarId: user.prefs?.image || null
-                }
+                    avatarId: typeof user.prefs?.image === 'string' && user.prefs.image.length <= 50
+                        ? user.prefs.image
+                        : null
+                },
+                [
+                    Permission.read(Role.user(user.$id)),
+                    Permission.update(Role.user(user.$id)),
+                    Permission.delete(Role.user(user.$id)),
+                ]
             )
 
             return ctx.json({ data: workspace })
