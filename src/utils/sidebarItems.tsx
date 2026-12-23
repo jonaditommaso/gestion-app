@@ -1,4 +1,4 @@
-import { Handshake, Home, KeyRound, Mail, NotepadText, ReceiptText, Users } from "lucide-react"; // Archive, Target
+import { Handshake, Home, KeyRound, Mail, NotepadText, ReceiptText, Users, LibraryBig } from "lucide-react"; // Archive, Target
 import { OrganizationPlan } from "@/features/team/types";
 
 export type SidebarItem = {
@@ -61,6 +61,13 @@ export const sidebarItems: SidebarItem[] = [
     icon: NotepadText,
     key: 'workspaces',
     plans: ALL_PLANS,
+  },
+    {
+    title: "knowledge",
+    url: "/knowledge",
+    icon: LibraryBig,
+    key: 'knowledge',
+    plans: PAID_PLANS,
   },
 ]
 

@@ -3,6 +3,7 @@
 import { cn } from '@/lib/utils'
 import { Separator } from '../ui/separator'
 import { useRef, useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import TextFormatting from './TextFormatting'
 import ListActions from './ListActions'
 import MediaActions from './MediaActions'
@@ -15,6 +16,10 @@ interface RichTextAreaProps {
     onChange: (value: string) => void
     placeholder?: string
     className?: string
+    editorClassName?: string
+    editorId?: string
+    hideToolbar?: boolean
+    showChecklist?: boolean
     memberOptions?: { id: string, name: string }[]
     onImageUpload?: (file: File) => Promise<string>
 }
@@ -24,10 +29,16 @@ const RichTextArea = ({
     onChange,
     placeholder = 'Add description...',
     className,
+    editorClassName,
+    editorId,
+    hideToolbar = false,
+    showChecklist = false,
     onImageUpload,
     memberOptions = []
 }: RichTextAreaProps) => {
+    const t = useTranslations('landing.docs.knowledge.editor')
     const editorRef = useRef<HTMLDivElement>(null)
+    const pendingInternalUpdateRef = useRef<string | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [activeFormats, setActiveFormats] = useState({
         bold: false,
@@ -36,8 +47,14 @@ const RichTextArea = ({
         code: false,
     })
     const [currentColor, setCurrentColor] = useState<string>('default')
+    const [isChecklistActive, setIsChecklistActive] = useState(false)
 
     useEffect(() => {
+        if (pendingInternalUpdateRef.current !== null) {
+            pendingInternalUpdateRef.current = null
+            return
+        }
+
         if (editorRef.current && editorRef.current.innerHTML !== value) {
             editorRef.current.innerHTML = value || ''
         }
@@ -47,6 +64,7 @@ const RichTextArea = ({
         const selection = window.getSelection()
         let isCode = false
         let detectedColor = 'default'
+        let isInsideChecklist = false
 
         if (selection && selection.rangeCount > 0) {
             let node = selection.anchorNode
@@ -63,6 +81,9 @@ const RichTextArea = ({
                         if (colorAttr) {
                             detectedColor = colorAttr.toLowerCase()
                         }
+                    }
+                    if (node.hasAttribute('data-knowledge-checklist-item')) {
+                        isInsideChecklist = true
                     }
                     // También verificar style.color inline
                     if (node.style && node.style.color) {
@@ -84,6 +105,7 @@ const RichTextArea = ({
         }
 
         setCurrentColor(detectedColor)
+        setIsChecklistActive(isInsideChecklist)
         setActiveFormats({
             bold: document.queryCommandState('bold'),
             italic: document.queryCommandState('italic'),
@@ -109,6 +131,12 @@ const RichTextArea = ({
             const html = editorRef.current.innerHTML
             // Si está vacío o solo tiene <br>, considerar como vacío
             const isEmpty = html === '' || html === '<br>' || html === '<div><br></div>'
+            pendingInternalUpdateRef.current = html
+            window.setTimeout(() => {
+                if (pendingInternalUpdateRef.current === html) {
+                    pendingInternalUpdateRef.current = null
+                }
+            }, 0)
             onChange(isEmpty ? '' : html)
         }
     }
@@ -277,6 +305,86 @@ const RichTextArea = ({
 
     const handleBulletList = () => applyFormat('insertUnorderedList')
     const handleOrderedList = () => applyFormat('insertOrderedList')
+    const handleChecklist = () => {
+        editorRef.current?.focus()
+        window.setTimeout(() => {
+            if (isChecklistActive) {
+                const selection = window.getSelection()
+                const anchor = selection?.anchorNode
+                const anchorElement = anchor instanceof HTMLElement ? anchor : anchor?.parentElement
+                const item = anchorElement?.closest<HTMLElement>('[data-knowledge-checklist-item]')
+                const checklist = item?.closest<HTMLElement>('[data-knowledge-checklist]')
+                if (checklist) {
+                    const paragraphs: HTMLParagraphElement[] = []
+                    checklist.querySelectorAll<HTMLElement>('[data-knowledge-checklist-item]').forEach((row) => {
+                        const text = row.querySelector<HTMLElement>('[data-knowledge-checklist-text]')
+                        const paragraph = document.createElement('p')
+                        paragraph.textContent = text?.textContent?.replace(/\u200B/g, '').trim() ?? ''
+                        paragraphs.push(paragraph)
+                    })
+                    paragraphs.forEach((paragraph) => checklist.before(paragraph))
+                    checklist.remove()
+                    const paragraph = paragraphs[paragraphs.length - 1]
+                    if (paragraph) {
+                        const range = document.createRange()
+                        range.selectNodeContents(paragraph)
+                        range.collapse(false)
+                        selection?.removeAllRanges()
+                        selection?.addRange(range)
+                    }
+                    setIsChecklistActive(false)
+                    updateContent()
+                    return
+                }
+            }
+            const selection = window.getSelection()
+            const range = selection && selection.rangeCount > 0
+                ? selection.getRangeAt(0)
+                : (() => {
+                    const endRange = document.createRange()
+                    if (editorRef.current) {
+                        endRange.selectNodeContents(editorRef.current)
+                        endRange.collapse(false)
+                    }
+                    return endRange
+                })()
+
+            const checklist = document.createElement('div')
+            checklist.setAttribute('data-knowledge-checklist', 'true')
+            const item = document.createElement('label')
+            item.setAttribute('data-knowledge-checklist-item', 'true')
+            item.className = 'group/checklist-item flex items-center gap-2 py-1'
+            const checkbox = document.createElement('input')
+            checkbox.type = 'checkbox'
+            checkbox.className = 'size-4 shrink-0 accent-primary'
+            const text = document.createElement('span')
+            text.className = 'min-w-0 flex-1 outline-none'
+            text.setAttribute('data-knowledge-checklist-text', 'true')
+            text.setAttribute('contenteditable', 'true')
+            text.textContent = '\u200B'
+            text.style.textDecoration = 'none'
+            const remove = document.createElement('button')
+            remove.type = 'button'
+            remove.setAttribute('data-delete-knowledge-checklist-item', 'true')
+            remove.setAttribute('contenteditable', 'false')
+            remove.setAttribute('aria-label', t('delete-checklist-item'))
+            remove.className = 'ml-auto flex size-8 shrink-0 items-center justify-center rounded-md text-lg leading-none text-muted-foreground/70 transition-colors hover:bg-muted hover:text-destructive'
+            remove.textContent = '\u00D7'
+            item.append(checkbox, text, remove)
+            checklist.appendChild(item)
+            range.insertNode(checklist)
+
+            const cursorRange = document.createRange()
+            cursorRange.setStart(text, 1)
+            cursorRange.setEnd(text, 1)
+            selection?.removeAllRanges()
+            selection?.addRange(cursorRange)
+            text.focus()
+            setIsChecklistActive(true)
+            updateContent()
+            checkActiveFormats()
+        }, 0)
+    }
 
     const handleDivider = () => {
         editorRef.current?.focus()
@@ -499,6 +607,136 @@ const RichTextArea = ({
         }, 50)
     }
 
+    const handleChecklistKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        const browserSelection = window.getSelection()
+        const anchor = browserSelection?.anchorNode
+        const anchorElement = anchor instanceof HTMLElement
+            ? anchor
+            : anchor?.parentElement
+        const target = event.target instanceof HTMLElement ? event.target : null
+        const item = anchorElement?.closest<HTMLElement>('[data-knowledge-checklist-item]')
+            ?? target?.closest<HTMLElement>('[data-knowledge-checklist-item]')
+            ?? null
+        if (!item) return
+
+        if (event.key === 'Backspace') {
+            const text = item.querySelector<HTMLElement>('[data-knowledge-checklist-text]')
+            if (text && text.textContent?.replace(/\u200B/g, '').trim() === '') {
+                const checklist = item.closest('[data-knowledge-checklist]')
+                if (checklist?.querySelectorAll('[data-knowledge-checklist-item]').length === 1) return
+                event.preventDefault()
+                const previousItem = item.previousElementSibling as HTMLElement | null
+                item.remove()
+                if (previousItem) {
+                    const previousText = previousItem.querySelector<HTMLElement>('[data-knowledge-checklist-text]')
+                    if (previousText) {
+                        const range = document.createRange()
+                        range.selectNodeContents(previousText)
+                        range.collapse(false)
+                        const browserSelection = window.getSelection()
+                        browserSelection?.removeAllRanges()
+                        browserSelection?.addRange(range)
+                    }
+                }
+                updateContent()
+            }
+            return
+        }
+
+        if (event.key !== 'Enter') return
+        event.preventDefault()
+        event.stopPropagation()
+
+        const checklist = item.closest('[data-knowledge-checklist]')
+        if (!checklist) return
+
+        const currentText = item.querySelector<HTMLElement>('[data-knowledge-checklist-text]')
+        if (currentText && currentText.textContent?.replace(/\u200B/g, '').trim() === '') {
+            const paragraph = document.createElement('p')
+            paragraph.appendChild(document.createElement('br'))
+            item.remove()
+            if (checklist.querySelectorAll('[data-knowledge-checklist-item]').length === 0) {
+                checklist.replaceWith(paragraph)
+            } else {
+                checklist.after(paragraph)
+            }
+
+            const range = document.createRange()
+            range.setStart(paragraph, 0)
+            range.setEnd(paragraph, 0)
+            const nextSelection = window.getSelection()
+            nextSelection?.removeAllRanges()
+            nextSelection?.addRange(range)
+            paragraph.focus()
+            updateContent()
+            return
+        }
+
+        const nextItem = document.createElement('label')
+        nextItem.setAttribute('data-knowledge-checklist-item', 'true')
+        nextItem.className = 'group/checklist-item flex items-center gap-2 py-1'
+        const checkbox = document.createElement('input')
+        checkbox.type = 'checkbox'
+        checkbox.className = 'size-4 shrink-0 accent-primary'
+        const text = document.createElement('span')
+        text.className = 'min-w-0 flex-1 outline-none'
+        text.setAttribute('data-knowledge-checklist-text', 'true')
+        text.setAttribute('contenteditable', 'true')
+        text.textContent = '\u200B'
+        text.style.textDecoration = 'none'
+        const remove = document.createElement('button')
+        remove.type = 'button'
+        remove.setAttribute('data-delete-knowledge-checklist-item', 'true')
+        remove.setAttribute('contenteditable', 'false')
+        remove.setAttribute('aria-label', t('delete-checklist-item'))
+        remove.className = 'ml-auto flex size-8 shrink-0 items-center justify-center rounded-md text-lg leading-none text-muted-foreground/70 transition-colors hover:bg-muted hover:text-destructive'
+        remove.textContent = '\u00D7'
+        nextItem.append(checkbox, text, remove)
+        item.insertAdjacentElement('afterend', nextItem)
+
+        const range = document.createRange()
+        range.setStart(text, 1)
+        range.setEnd(text, 1)
+        const nextSelection = window.getSelection()
+        nextSelection?.removeAllRanges()
+        nextSelection?.addRange(range)
+        text.focus()
+        updateContent()
+    }
+
+    const handleChecklistClick = (event: React.MouseEvent<HTMLDivElement>) => {
+        const target = event.target
+        if (!(target instanceof HTMLElement)) return
+
+        const remove = target.closest<HTMLElement>('[data-delete-knowledge-checklist-item]')
+        if (remove) {
+            event.preventDefault()
+            event.stopPropagation()
+            const item = remove.closest('[data-knowledge-checklist-item]')
+            const checklist = item?.closest('[data-knowledge-checklist]')
+            item?.remove()
+            if (checklist && checklist.querySelectorAll('[data-knowledge-checklist-item]').length === 0) {
+                checklist.remove()
+            }
+            updateContent()
+            return
+        }
+
+        if (target instanceof HTMLInputElement && target.type === 'checkbox') {
+            const item = target.closest('[data-knowledge-checklist-item]')
+            const text = item?.querySelector<HTMLElement>('[data-knowledge-checklist-text]')
+            if (text) {
+                text.classList.toggle('line-through', target.checked)
+                text.classList.toggle('text-muted-foreground', target.checked)
+                text.classList.toggle('opacity-50', target.checked)
+                text.style.textDecoration = target.checked ? 'line-through' : 'none'
+                text.style.color = target.checked ? 'var(--muted-foreground)' : ''
+                item?.classList.toggle('opacity-60', target.checked)
+            }
+            updateContent()
+        }
+    }
+
     return (
         <div className={cn('border rounded-md overflow-hidden', className)}>
             {/* Hidden file input */}
@@ -510,41 +748,51 @@ const RichTextArea = ({
                 className="hidden"
             />
 
-            {/* Toolbar */}
-            <div className="bg-muted/50 border-b p-2 flex flex-wrap gap-1">
-                <TextFormatting
-                    onBold={handleBold}
-                    onItalic={handleItalic}
-                    onCode={handleCode}
-                    onColorSelect={handleColorSelect}
-                    currentColor={currentColor}
-                    isActive={activeFormats}
-                />
+            {!hideToolbar && (
+                <div className="bg-muted/50 border-b p-2 flex flex-wrap gap-1">
+                    <TextFormatting
+                        onBold={handleBold}
+                        onItalic={handleItalic}
+                        onCode={handleCode}
+                        onColorSelect={handleColorSelect}
+                        currentColor={currentColor}
+                        isActive={activeFormats}
+                    />
 
-                <Separator orientation="vertical" className="mx-1 h-8" />
+                    <Separator orientation="vertical" className="mx-1 h-8" />
 
-                <ListActions
-                    onBulletList={handleBulletList}
-                    onOrderedList={handleOrderedList}
-                />
+                    <ListActions
+                        onBulletList={handleBulletList}
+                        onOrderedList={handleOrderedList}
+                        onChecklist={showChecklist ? handleChecklist : undefined}
+                        isChecklistActive={isChecklistActive}
+                    />
 
-                <Separator orientation="vertical" className="mx-1 h-8" />
+                    <Separator orientation="vertical" className="mx-1 h-8" />
 
-                <MediaActions
-                    linkComponent={<LinkDialog onInsertLink={handleLink} />}
-                    mentionComponent={<MentionDialog memberOptions={memberOptions} onInsertMention={insertMention} />}
-                    driveComponent={<DriveFileButton onInsert={handleDriveInsert} />}
-                    onImage={handleImage}
-                    onDivider={handleDivider}
-                />
-            </div>
+                    <MediaActions
+                        linkComponent={<LinkDialog onInsertLink={handleLink} />}
+                        mentionComponent={<MentionDialog memberOptions={memberOptions} onInsertMention={insertMention} />}
+                        driveComponent={<DriveFileButton onInsert={handleDriveInsert} />}
+                        onImage={handleImage}
+                        onDivider={handleDivider}
+                    />
+                </div>
+            )}
 
             {/* Editor Content */}
             <div
+                id={editorId}
+                data-rich-text-editor={editorId}
                 ref={editorRef}
                 contentEditable
                 onInput={updateContent}
-                onClick={checkActiveFormats}
+                onKeyDownCapture={handleChecklistKeyDown}
+                onClick={(event) => {
+                    checkActiveFormats()
+                    handleChecklistClick(event)
+                    updateContent()
+                }}
                 onMouseUp={checkActiveFormats}
                 onKeyUp={checkActiveFormats}
                 onFocus={checkActiveFormats}
@@ -557,7 +805,8 @@ const RichTextArea = ({
                     '[&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-2',
                     '[&_li]:my-1',
                     '[&_img]:max-w-full [&_img]:max-h-[240px] [&_img]:w-auto [&_img]:object-contain',
-                    '[&_span[data-mention-id]]:inline-flex [&_span[data-mention-id]]:items-center [&_span[data-mention-id]]:rounded-sm [&_span[data-mention-id]]:bg-primary/10 [&_span[data-mention-id]]:px-1 [&_span[data-mention-id]]:py-0.5 [&_span[data-mention-id]]:text-primary'
+                    '[&_span[data-mention-id]]:inline-flex [&_span[data-mention-id]]:items-center [&_span[data-mention-id]]:rounded-sm [&_span[data-mention-id]]:bg-primary/10 [&_span[data-mention-id]]:px-1 [&_span[data-mention-id]]:py-0.5 [&_span[data-mention-id]]:text-primary',
+                    editorClassName
                 )}
                 data-placeholder={placeholder}
             />

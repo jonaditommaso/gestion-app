@@ -24,6 +24,8 @@ interface MultiSelectProps {
   currentUserId?: string
   showAssignToMe?: boolean
   showAvatars?: boolean
+  showRemoveButton?: boolean
+  placeholder?: string
 }
 
 export function MultiSelect({
@@ -35,6 +37,8 @@ export function MultiSelect({
   currentUserId,
   showAssignToMe = false,
   showAvatars = false,
+  showRemoveButton = true,
+  placeholder,
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false)
   const t = useTranslations('workspaces')
@@ -58,6 +62,7 @@ export function MultiSelect({
   }
 
   const isCurrentUserSelected = currentUserId ? selected.includes(currentUserId) : false;
+  const validSelected = selected.filter((value) => options.some((option) => option.value === value));
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -69,8 +74,8 @@ export function MultiSelect({
           )}
         >
           <div className="flex flex-wrap gap-1">
-            {selected.length > 0 ? (
-              selected.map((value) => {
+            {validSelected.length > 0 ? (
+              validSelected.map((value) => {
                 const option = options.find((opt) => opt.value === value)
                 return (
                   <Badge
@@ -79,26 +84,28 @@ export function MultiSelect({
                     className="mr-1 mb-1"
                   >
                     {option?.label}
-                    <button
-                      className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          handleUnselect(value)
-                        }
-                      }}
-                      onMouseDown={(e) => {
-                        e.preventDefault()
-                        e.stopPropagation()
-                      }}
-                      onClick={() => handleUnselect(value)}
-                    >
-                      <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
-                    </button>
+                    {showRemoveButton && (
+                      <button
+                        className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            handleUnselect(value)
+                          }
+                        }}
+                        onMouseDown={(e) => {
+                          e.preventDefault()
+                          e.stopPropagation()
+                        }}
+                        onClick={() => handleUnselect(value)}
+                      >
+                        <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                      </button>
+                    )}
                   </Badge>
                 )
               })
             ) : (
-              <span className="text-muted-foreground">{t('select-items')}</span>
+              <span className="text-muted-foreground">{placeholder ?? t('select-items')}</span>
             )}
           </div>
         </div>
