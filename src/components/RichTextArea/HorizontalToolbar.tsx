@@ -92,7 +92,7 @@ const HorizontalToolbar = ({
     const handleLink = (url: string, text?: string, savedRange?: Range) => {
         const selection = window.getSelection();
         if (!selection) return;
-        let range = savedRange ?? (selection.rangeCount > 0 ? selection.getRangeAt(0) : null);
+        const range = savedRange ?? (selection.rangeCount > 0 ? selection.getRangeAt(0) : null);
         if (!range) return;
 
         selection.removeAllRanges();
