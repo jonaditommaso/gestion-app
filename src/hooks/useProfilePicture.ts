@@ -4,10 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useAppContext } from "@/context/AppContext";
 
 export const useProfilePicture = (id?: string | undefined, hasImage: boolean = true) => {
-    const { isDemo } = useAppContext();
+    const { isDemo, currentUser } = useAppContext();
+    const cacheKey = id ?? currentUser?.$id ?? 'anonymous';
 
     const { data: imageUrl, isPending } = useQuery({
-        queryKey: ['image-profile', id],
+        queryKey: ['image-profile', cacheKey, currentUser?.prefs?.image],
         queryFn: async () => {
             const response = await fetch(`/api/settings/get-image${id ? `/${id}` : ''}`);
 

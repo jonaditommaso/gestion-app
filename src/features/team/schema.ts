@@ -29,4 +29,5 @@ export const createTeamSchema = zod.object({
     plan: zod.enum(['free', 'plus', 'pro']).optional().default('free'),
     billingCycle: zod.enum(['MONTHLY', 'YEARLY']).optional().default('MONTHLY'),
     stripeSessionId: zod.string().trim().optional(),
+    allowExistingOrganization: zod.boolean().optional().default(false),
 })

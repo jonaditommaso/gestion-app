@@ -88,6 +88,7 @@ const OnboardingView = ({ onSkip, isNewOrgFlow = false }: OnboardingViewProps) =
     const urlCompany = searchParams.get('company') ?? '';
     const urlSessionId = searchParams.get('session_id') ?? '';
     const urlInviteToken = searchParams.get('invite_token') ?? '';
+    const allowExistingOrganization = isNewOrgFlow || searchParams.get('allow_existing') === 'true';
 
     const [choice, setChoice] = useState<OnboardingChoice>('create');
     const [createStep, setCreateStep] = useState<CreateStep>(isNewOrgFlow ? 'name' : 'confirm');
@@ -117,7 +118,15 @@ const OnboardingView = ({ onSkip, isNewOrgFlow = false }: OnboardingViewProps) =
     useEffect(() => {
         if (urlPaid && urlCompany && urlSessionId && !hasMutatedRef.current) {
             hasMutatedRef.current = true;
-            mutate({ json: { company: urlCompany, plan: urlPlan, billingCycle, stripeSessionId: urlSessionId } });
+            mutate({
+                json: {
+                    company: urlCompany,
+                    plan: urlPlan,
+                    billingCycle,
+                    stripeSessionId: urlSessionId,
+                    allowExistingOrganization,
+                }
+            });
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -129,10 +138,18 @@ const OnboardingView = ({ onSkip, isNewOrgFlow = false }: OnboardingViewProps) =
                     plan: effectivePlan,
                     billing: effectiveBilling,
                     company: values.company,
+                    allowExistingOrganization,
                 }
             });
         } else {
-            mutate({ json: { company: values.company, plan: effectivePlan, billingCycle } });
+            mutate({
+                json: {
+                    company: values.company,
+                    plan: effectivePlan,
+                    billingCycle,
+                    allowExistingOrganization,
+                }
+            });
         }
     };
 

@@ -23,7 +23,7 @@ const app = new Hono()
         zValidator('json', priceSchema),
         async ctx => {
             const user = ctx.get('user');
-            const { plan, billing, company } = ctx.req.valid('json');
+            const { plan, billing, company, allowExistingOrganization } = ctx.req.valid('json');
 
             const stripe = new Stripe(STRIPE_SECRET_KEY);
 
@@ -45,6 +45,7 @@ const app = new Hono()
                     billing,
                     userId: user.$id,
                     company,
+                    allowExistingOrganization: allowExistingOrganization ? 'true' : 'false',
                 },
                 subscription_data: {
                     metadata: {
@@ -52,13 +53,14 @@ const app = new Hono()
                         plan,
                         billing,
                         userId: user.$id,
+                        allowExistingOrganization: allowExistingOrganization ? 'true' : 'false',
                     },
                 },
                 line_items: [{
                     price: product?.default_price.toString(),
                     quantity: 1
                 }],
-                success_url: `${NEXT_PUBLIC_APP_URL}/onboarding?plan=${plan}&billing=${billing}&company=${encodeURIComponent(company)}&paid=true&session_id={CHECKOUT_SESSION_ID}`,
+                success_url: `${NEXT_PUBLIC_APP_URL}/onboarding?plan=${plan}&billing=${billing}&company=${encodeURIComponent(company)}&paid=true&allow_existing=${allowExistingOrganization ? 'true' : 'false'}&session_id={CHECKOUT_SESSION_ID}`,
                 cancel_url: `${NEXT_PUBLIC_APP_URL}/pricing`,
             });
 

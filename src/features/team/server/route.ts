@@ -23,9 +23,25 @@ const app = new Hono()
         sessionMiddleware,
         async ctx => {
             const user = ctx.get('user');
-            const { company, plan, billingCycle, stripeSessionId } = ctx.req.valid('json');
+            const { company, plan, billingCycle, stripeSessionId, allowExistingOrganization } = ctx.req.valid('json');
 
             const { users, teams, databases: adminDatabases } = await createAdminClient();
+
+            if (!allowExistingOrganization) {
+                const existingOwnerMembership = await adminDatabases.listDocuments<Membership>(
+                    DATABASE_ID,
+                    MEMBERSHIPS_ID,
+                    [
+                        Query.equal('userId', user.$id),
+                        Query.equal('role', 'OWNER'),
+                        Query.limit(1),
+                    ]
+                );
+
+                if (existingOwnerMembership.total > 0) {
+                    return ctx.json({ error: 'Organization already exists' }, 409);
+                }
+            }
 
             let stripeCustomerId: string | undefined;
             let stripeSubscriptionId: string | undefined;

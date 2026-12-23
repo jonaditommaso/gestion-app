@@ -19,10 +19,12 @@ export const useLogout = () => {
             return await response.json()
         },
         onSuccess: () => {
-            // window.location.reload();
+            queryClient.removeQueries({ queryKey: ['image-profile'] })
+            queryClient.removeQueries({ queryKey: ['current'] })
+            queryClient.removeQueries({ queryKey: ['workspaces'] })
+            queryClient.removeQueries({ queryKey: ['team'] })
+            router.push('/login')
             router.refresh()
-            queryClient.invalidateQueries({ queryKey: ['current'] })
-            queryClient.invalidateQueries({ queryKey: ['workspaces'] })
         }
     })
     return mutation

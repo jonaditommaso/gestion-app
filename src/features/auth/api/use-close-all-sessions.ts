@@ -22,8 +22,11 @@ export const useCloseAllSessions = () => {
             return await response.json();
         },
         onSuccess: () => {
+            queryClient.removeQueries({ queryKey: ['image-profile'] })
+            queryClient.removeQueries({ queryKey: ['current'] })
+            queryClient.removeQueries({ queryKey: ['workspaces'] })
+            queryClient.removeQueries({ queryKey: ['team'] })
             queryClient.invalidateQueries({ queryKey: ['auth', 'sessions'] });
-            queryClient.invalidateQueries({ queryKey: ['current'] });
             router.push('/login');
         },
     });
